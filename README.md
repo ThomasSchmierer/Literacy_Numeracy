@@ -71,7 +71,22 @@ For reviewing the site. Click **Audit mode** at the bottom of any page to show t
 - **Audit list:** the hidden list of every note, with filters (Open, Resolved, All), and options to go to the page, edit a note, mark it resolved or delete it.
 - **Export report (.md):** a structured report grouped by page, ready to review. **Export data (.json)** keeps the full list so it can be imported into another browser, for example to combine notes from several reviewers with **Import**.
 
-Notes are saved in the browser you are using only. They are not sent anywhere and other people can't see them, so export the list to keep it or pass it on.
+Notes are saved in the browser you are using. To keep them somewhere central, use **Save to GitHub** below; otherwise export the list to keep it or pass it on.
+
+### Save to GitHub
+
+In the audit list, **Save notes to GitHub…** saves your notes into this repository as `audit/<your-name>.json` (all notes) and `audit/<your-name>.md` (the readable report). Once connected, notes save automatically about 15 seconds after each change, and **Save now** saves straight away.
+
+It needs a fine-grained access token, made once per reviewer:
+
+1. On GitHub, go to **Settings → Developer settings → Fine-grained tokens → Generate new token**.
+2. **Repository access:** Only select repositories → `Literacy_Numeracy`.
+3. **Permissions:** Contents → **Read and write**. Nothing else.
+4. Copy the token and paste it into the form with your name.
+
+The token stays in that browser only and is sent only to GitHub. **Disconnect** removes it. If you use the site in more than one browser with the same name, each save merges the notes, so nothing is lost. Notes you delete are removed from the file at the next save.
+
+The repository is public, so saved notes can be read by anyone with the link. Each save is a commit, so pull before making local changes (`git pull`). The owner and repository the notes go to are set in `GH` at the top of `audit.js`.
 
 ## Preview on your computer
 

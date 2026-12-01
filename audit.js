@@ -1,12 +1,18 @@
 /* Self-audit mode: flag any item on the site, record a problem or recommendation,
    review the list, and export it (Markdown report or JSON data).
-   Notes are stored in this browser only (localStorage), so export to keep or share them. */
+   Notes are stored in this browser (localStorage). A reviewer can also connect GitHub,
+   and the notes are then saved to the repository's audit folder as they change. */
 (function () {
   "use strict";
 
   var KEY_ITEMS = "tgsAudit.items.v1";
   var KEY_MODE = "tgsAudit.mode";
   var KEY_NAME = "tgsAudit.reviewer";
+  var KEY_GH = "tgsAudit.github.v1";
+  var KEY_DELETED = "tgsAudit.deleted.v1";
+  // Where saved notes go: <repo>/audit/<reviewer>.json and .md
+  var GH = { owner: "ThomasSchmierer", repo: "Literacy_Numeracy", branch: "main", folder: "audit" };
+  var AUTO_SAVE_MS = 15000;
   var TYPES = [
     "Content is wrong",
     "Unclear or hard to use",
@@ -44,11 +50,17 @@
   function clean(t, n) { t = String(t || "").replace(/\s+/g, " ").trim(); return n && t.length > n ? t.slice(0, n - 1) + "…" : t; }
   function today() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
   function fmtDate(iso) { try { return new Date(iso).toLocaleString("en-AU", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" }); } catch (e) { return iso; } }
-  function persist() {
+  function persist(fromSync) {
     var ok = save(KEY_ITEMS, items);
     var warn = document.getElementById("audit-storage-warn");
     if (warn) warn.hidden = ok;
     refreshCounts();
+    if (!fromSync) scheduleSync();
+  }
+  function forget(list) {
+    var gone = load(KEY_DELETED, []);
+    list.forEach(function (i) { if (gone.indexOf(i.id) < 0) gone.push(i.id); });
+    save(KEY_DELETED, gone);
   }
   function el(html) { var d = document.createElement("div"); d.innerHTML = html.trim(); return d.firstChild; }
 
@@ -75,7 +87,7 @@
       '<span class="audit-status" aria-live="polite"></span>' +
       '<button type="button" class="audit-btn primary" data-act="pick">Flag an item</button>' +
       '<button type="button" class="audit-btn" data-act="page">Note on this page</button>' +
-      '<button type="button" class="audit-btn" data-act="list">Audit list <span class="audit-count">0</span></button>' +
+      '<button type="button" class="audit-btn" data-act="list">Audit list <span class="audit-count">0</span><span class="audit-gh-dot" hidden></span></button>' +
       '<button type="button" class="audit-btn ghost" data-act="exit">Exit</button>' +
     "</div>"
   );
@@ -86,7 +98,8 @@
       '<div class="audit-filter" role="tablist"></div>' +
       '<div class="audit-items"></div>' +
       '<div class="audit-drawer-foot">' +
-        '<p class="audit-hint">Notes are saved in this browser only. Export the list to keep it or pass it on.</p>' +
+        '<div class="audit-gh"></div>' +
+        '<p class="audit-hint">Notes are saved in this browser. Save them to GitHub, or export the list, to keep them or pass them on.</p>' +
         '<div class="audit-actions">' +
           '<button type="button" class="audit-btn primary" data-act="export-md">Export report (.md)</button>' +
           '<button type="button" class="audit-btn" data-act="export-json">Export data (.json)</button>' +
@@ -124,6 +137,9 @@
     document.body.appendChild(dialog);
     setMode(mode);
     refreshCounts();
+    renderGh();
+    // Bring in notes saved from other browsers, and save anything not yet saved.
+    if (gh()) setTimeout(syncNow, 1500);
   }
 
   /* ---------- mode ---------- */
@@ -290,7 +306,14 @@
     if (act === "import") return drawer.querySelector(".audit-file").click();
     if (act === "clear") {
       if (!items.length) return;
-      if (confirm("Delete all " + items.length + " notes from this browser? Export first if you want to keep them. This can't be undone.")) { items = []; persist(); }
+      if (confirm("Delete all " + items.length + " notes? " + (gh() ? "They will also be removed from your saved file on GitHub at the next save." : "Export first if you want to keep them.") + " This can't be undone.")) { forget(items); items = []; persist(); }
+      return;
+    }
+    if (act === "gh-connect") { renderGh("form"); return; }
+    if (act === "gh-cancel") { renderGh(); return; }
+    if (act === "gh-save") { syncNow(); return; }
+    if (act === "gh-disconnect") {
+      if (confirm("Stop saving to GitHub from this browser? Your notes stay here, and files already saved stay on GitHub.")) { save(KEY_GH, null); renderGh(); }
       return;
     }
     var itemAct = t.getAttribute("data-item");
@@ -300,8 +323,8 @@
     if (!item) return;
     if (itemAct === "go") { drawer.hidden = true; location.hash = item.route; }
     else if (itemAct === "edit") openDialog({ location: item.location, excerpt: item.excerpt }, item);
-    else if (itemAct === "toggle") { item.status = item.status === "Resolved" ? "Open" : "Resolved"; persist(); }
-    else if (itemAct === "delete" && confirm("Delete this note?")) { items = items.filter(function (i) { return i !== item; }); persist(); }
+    else if (itemAct === "toggle") { item.status = item.status === "Resolved" ? "Open" : "Resolved"; item.updated = new Date().toISOString(); persist(); }
+    else if (itemAct === "delete" && confirm("Delete this note?")) { forget([item]); items = items.filter(function (i) { return i !== item; }); persist(); }
   });
 
   drawer.querySelector(".audit-file").addEventListener("change", function (e) {
@@ -384,6 +407,190 @@
     try { document.execCommand("copy"); } catch (e) { /* ignore */ }
     ta.remove();
   }
+
+  /* ---------- save to GitHub ----------
+     Each reviewer's notes are kept in one pair of files in the repository:
+     audit/<reviewer>.json (all notes, for merging) and audit/<reviewer>.md (the report).
+     Uses a fine-grained access token the reviewer creates for this repository only.
+     The token is kept in this browser and sent only to api.github.com. */
+  var syncTimer = null;
+  var syncing = false;
+  var syncAgain = false;
+  var lastSync = { state: "", text: "" };
+
+  function gh() { var g = load(KEY_GH, null); return g && g.token ? g : null; }
+  function slug(name) { return (String(name || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "reviewer"); }
+  function ghPath(g, ext) { return GH.folder + "/" + slug(g.name) + "." + ext; }
+  function b64encode(s) { return btoa(unescape(encodeURIComponent(s))); }
+  function b64decode(s) { return decodeURIComponent(escape(atob(String(s).replace(/\s/g, "")))); }
+
+  function api(g, method, path, body) {
+    return fetch("https://api.github.com/repos/" + GH.owner + "/" + GH.repo + "/contents/" + path + (method === "GET" ? "?ref=" + GH.branch + "&t=" + Date.now() : ""), {
+      method: method,
+      cache: "no-store",
+      headers: { "Authorization": "Bearer " + g.token, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function (r) {
+      if (r.status === 404 && method === "GET") return null;
+      return r.json().catch(function () { return {}; }).then(function (data) {
+        if (!r.ok) {
+          var msg = r.status === 401 ? "GitHub didn't accept the access token. It may have expired or been mistyped."
+            : r.status === 403 || r.status === 404 ? "The access token can't write to " + GH.owner + "/" + GH.repo + ". Check it has Contents: Read and write for that repository."
+            : r.status === 409 ? "The file changed on GitHub while saving."
+            : (data && data.message) || ("GitHub error " + r.status);
+          var err = new Error(msg); err.status = r.status; throw err;
+        }
+        return data;
+      });
+    });
+  }
+
+  function stamp(i) { return i.updated || i.created || ""; }
+
+  // Merge notes saved from other browsers into this one. The newer copy of a note wins;
+  // notes deleted here are not brought back.
+  function mergeRemote(remote) {
+    var gone = load(KEY_DELETED, []);
+    var byId = {};
+    items.forEach(function (i) { byId[i.id] = i; });
+    var changed = false;
+    (remote || []).forEach(function (r) {
+      if (!r || !r.id || !r.note || gone.indexOf(r.id) >= 0) return;
+      var mine = byId[r.id];
+      if (!mine) { items.push(r); byId[r.id] = r; changed = true; }
+      else if (stamp(r) > stamp(mine)) { items[items.indexOf(mine)] = r; changed = true; }
+    });
+    if (changed) persist(true);
+  }
+
+  function putFile(g, path, text, message) {
+    return api(g, "GET", path).then(function (cur) {
+      return api(g, "PUT", path, {
+        message: message,
+        content: b64encode(text),
+        branch: GH.branch,
+        sha: cur && cur.sha ? cur.sha : undefined
+      });
+    });
+  }
+
+  function syncNow() {
+    var g = gh();
+    if (!g) return Promise.resolve();
+    clearTimeout(syncTimer); syncTimer = null;
+    if (syncing) { syncAgain = true; return Promise.resolve(); }
+    syncing = true;
+    setSync("busy", "Saving to GitHub…");
+    var jsonPath = ghPath(g, "json");
+    return api(g, "GET", jsonPath).then(function (cur) {
+      var remoteItems = null;
+      if (cur && cur.content) {
+        try { var data = JSON.parse(b64decode(cur.content)); remoteItems = Array.isArray(data) ? data : data.items; mergeRemote(remoteItems); } catch (e) { /* unreadable file: overwrite it */ }
+      }
+      var who = g.name || "reviewer";
+      // Nothing new to save: don't make an empty commit.
+      if (cur && remoteItems && JSON.stringify(remoteItems) === JSON.stringify(items)) return;
+      var msg = "Audit notes: " + who + " (" + items.length + " note" + (items.length === 1 ? "" : "s") + ")";
+      var json = JSON.stringify({ reviewer: who, saved: new Date().toISOString(), site: location.href.split("#")[0], items: items }, null, 2) + "\n";
+      return api(g, "PUT", jsonPath, { message: msg, content: b64encode(json), branch: GH.branch, sha: cur && cur.sha ? cur.sha : undefined })
+        .then(function () { return putFile(g, ghPath(g, "md"), toMarkdown() + "\n", msg); });
+    }).then(function () {
+      g.saved = new Date().toISOString();
+      save(KEY_GH, g);
+      setSync("ok", "Saved to GitHub " + fmtDate(g.saved) + ".");
+    }, function (err) {
+      if (err && err.status === 409) syncAgain = true;
+      setSync("error", "Not saved to GitHub: " + (err && err.message ? err.message : "no connection.") + " Your notes are still in this browser.");
+    }).then(function () {
+      syncing = false;
+      if (syncAgain) { syncAgain = false; scheduleSync(3000); }
+    });
+  }
+
+  function scheduleSync(ms) {
+    if (!gh()) return;
+    clearTimeout(syncTimer);
+    setSync("pending", "Unsaved changes. Saving to GitHub shortly…");
+    syncTimer = setTimeout(syncNow, ms || AUTO_SAVE_MS);
+  }
+
+  function setSync(state, text) {
+    lastSync = { state: state, text: text };
+    var s = drawer.querySelector(".audit-gh-status");
+    if (s) { s.textContent = text; s.className = "audit-gh-status " + state; }
+    var dot = bar.querySelector(".audit-gh-dot");
+    if (dot) { dot.className = "audit-gh-dot " + state; dot.title = text; dot.hidden = false; }
+    if (state === "error" || state === "ok") status(state === "ok" ? "Saved to GitHub." : "Not saved to GitHub. Open the audit list for details.");
+  }
+
+  function renderGh(view) {
+    var box = drawer.querySelector(".audit-gh");
+    var g = gh();
+    var dot = bar.querySelector(".audit-gh-dot");
+    if (dot) dot.hidden = !g;
+    if (view === "form") {
+      box.innerHTML =
+        '<form class="audit-gh-form">' +
+          '<h3>Save notes to GitHub</h3>' +
+          '<p>Your notes will be saved to the <strong>' + esc(GH.owner + "/" + GH.repo) + '</strong> repository, in the <code>' + esc(GH.folder) + '</code> folder, every time you add or change one. The repository is public, so anyone with the link can read them.</p>' +
+          '<ol>' +
+            '<li>On GitHub, <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">create a fine-grained access token</a>.</li>' +
+            '<li>Repository access: <strong>Only select repositories</strong>, then choose <strong>' + esc(GH.repo) + '</strong>.</li>' +
+            '<li>Permissions: <strong>Contents</strong>, set to <strong>Read and write</strong>. Nothing else is needed.</li>' +
+            '<li>Generate it, copy it, and paste it below.</li>' +
+          '</ol>' +
+          '<label class="audit-field"><span class="audit-label">Your name (names the file)</span><input name="name" type="text" required autocomplete="name" value="' + esc(load(KEY_NAME, "")) + '"></label>' +
+          '<label class="audit-field"><span class="audit-label">Access token</span><input name="token" type="password" required autocomplete="off" spellcheck="false"></label>' +
+          '<p class="audit-hint">The token is kept in this browser only and sent only to GitHub. Use <strong>Disconnect</strong> to remove it.</p>' +
+          '<div class="audit-actions"><button type="submit" class="audit-btn primary">Connect and save</button><button type="button" class="audit-btn ghost" data-act="gh-cancel">Cancel</button></div>' +
+        "</form>";
+      box.querySelector("input[name=" + (load(KEY_NAME, "") ? "token" : "name") + "]").focus();
+      return;
+    }
+    if (!g) {
+      box.innerHTML = '<div class="audit-gh-row"><span class="audit-gh-label">Not saving to GitHub</span><button type="button" class="audit-btn" data-act="gh-connect">Save notes to GitHub…</button></div>';
+      return;
+    }
+    box.innerHTML =
+      '<div class="audit-gh-row"><span class="audit-gh-label">Saving to GitHub as <code>' + esc(ghPath(g, "md")) + '</code></span>' +
+        '<span class="audit-gh-btns"><button type="button" class="audit-btn" data-act="gh-save">Save now</button><button type="button" class="audit-btn ghost" data-act="gh-disconnect">Disconnect</button></span></div>' +
+      '<p class="audit-gh-status ' + esc(lastSync.state) + '">' + esc(lastSync.text || (g.saved ? "Last saved " + fmtDate(g.saved) + "." : "Not saved yet.")) + "</p>";
+  }
+
+  drawer.addEventListener("submit", function (e) {
+    if (!e.target.classList.contains("audit-gh-form")) return;
+    e.preventDefault();
+    var f = e.target;
+    var name = f.elements["name"].value.trim();
+    var token = f.elements["token"].value.trim();
+    if (!name || !token) return;
+    save(KEY_NAME, name);
+    var g = { token: token, name: name };
+    var btn = f.querySelector("button[type=submit]");
+    btn.disabled = true; btn.textContent = "Checking…";
+    // Check the token can read the repository before keeping it.
+    fetch("https://api.github.com/repos/" + GH.owner + "/" + GH.repo, {
+      headers: { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json" }
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (r.status === 401) throw new Error("GitHub didn't accept that token. Check it was copied in full.");
+        if (!r.ok) throw new Error("That token can't open " + GH.owner + "/" + GH.repo + ". Check the repository access.");
+        if (d.permissions && !d.permissions.push) throw new Error("That token can read the repository but not save to it. Set Contents to Read and write.");
+      });
+    }).then(function () {
+      save(KEY_GH, g);
+      lastSync = { state: "", text: "" };
+      renderGh();
+      return syncNow();
+    }, function (err) {
+      btn.disabled = false; btn.textContent = "Connect and save";
+      var p = f.querySelector(".audit-gh-err") || f.insertBefore(el('<p class="audit-gh-status error audit-gh-err"></p>'), f.querySelector(".audit-actions"));
+      p.textContent = err.message;
+    });
+  });
+
+  // Try to save before the page closes if changes are waiting.
+  window.addEventListener("pagehide", function () { if (syncTimer) syncNow(); });
 
   /* ---------- wiring ---------- */
   toggle.addEventListener("click", function () { setMode(!mode); });
