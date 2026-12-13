@@ -42,41 +42,47 @@
     }
   }
   /* ---------- secondary navigation ---------- */
-  // Each section's in-page and sub-page links. Items: {t: label, h: href, on: function(ctx) -> active?}
+  // Each section's sub-pages and in-page links. Items: {t: label, h: href, on: function(ctx) -> active?}
   // or {sep: "Group label"}. ctx = {path, q, anchor} for the current route.
+  var B = window.BRIDGE;
   function subnavItems(key) {
-    if (key === "literacy" || key === "numeracy") {
-      var A = C[key], base = "#/" + key;
-      var view = function (v, label) {
-        return { t: label, h: base + "?view=" + v + "#grid", on: function (c) { return c.path === key && (c.q.get("view") || "targets") === v && (!c.anchor || c.anchor === "grid"); } };
-      };
-      return [{ t: "About", h: base + "#about" }, { t: "Domains", h: base + "#domains" }, { sep: "Stage targets" }, view("targets", "Targets"), view("focus", "Stage focus"), view("posters", "Staff guides"),
-        { sep: "" }, { t: "How " + A.lead + " teaches it", h: base + "#teach" }, { t: "Across subjects", h: base + "#across" },
-        { sep: "In your subject" }].concat(SUBJECT_PAGES.filter(function (sp) { return !(sp.kind === "lead" && sp.area !== key); }).map(function (sp) {
-          return { t: sp.name, h: "#/subject/" + sp.id + (sp.kind === "subject" ? "#" + key : "") };
-        }));
+    var at = function (path, anchor) { return function (c) { return c.path === path && (anchor === undefined || c.anchor === anchor); }; };
+    if (key === "framework") {
+      var fw = function (id, label) { return { t: label, h: "#/framework#" + id, on: at("framework", id) }; };
+      return [fw("why", "Why"), { t: "Literacy", h: "#/literacy", on: function (c) { return c.path === "literacy"; } }, { t: "Numeracy", h: "#/numeracy", on: function (c) { return c.path === "numeracy"; } },
+        fw("stages", "Four stages"), fw("targets", "The 24 targets"), fw("responsibility", "Who does what"), fw("measuring", "Measuring progress"), fw("documents", "Documents")];
     }
-    if (key === "subjects") {
-      return [{ t: "All subjects", h: "#/subjects", on: function (c) { return c.path === "subjects"; } }, { sep: "Lead" }].concat(
-        SUBJECT_PAGES.map(function (sp, i) {
-          var it = { t: sp.name, h: "#/subject/" + sp.id, on: function (c) { return c.path === "subject/" + sp.id; } };
-          return i === 3 ? [{ sep: "Subjects" }, it] : [it];
-        }).reduce(function (a, b) { return a.concat(b); }, []));
+    if (key === "roles") {
+      var r = function (x) { return { t: x.short, h: "#/role/" + x.id, on: function (c) { return c.path === "role/" + x.id; } }; };
+      var group = function (kinds) { return B.roles.filter(function (x) { return kinds.indexOf(x.kind) >= 0; }).map(r); };
+      return [{ t: "All roles", h: "#/roles", on: at("roles") }, { t: "Compare subjects", h: "#/roles/compare", on: at("roles/compare") }, { sep: "Lead" }]
+        .concat(group(["lead", "junior"]), [{ sep: "Apply" }], group(["subject", "unmapped"]), [{ sep: "Support and leading" }], group(["support", "leaders"]));
     }
-    if (key === "resources") {
+    if (key === "curriculum") {
+      return [{ t: "How it connects", h: "#/curriculum", on: at("curriculum") },
+        { t: "The progressions", h: "#/progressions", on: at("progressions") },
+        { t: "Progressions to targets", h: "#/curriculum/targets", on: at("curriculum/targets") },
+        { sep: "Years P–10" }, { t: "AC v9 English", h: "#/curriculum/english", on: at("curriculum/english") }, { t: "AC v9 Mathematics", h: "#/curriculum/mathematics", on: at("curriculum/mathematics") },
+        { t: "Other learning areas", h: "#/curriculum/learning-areas", on: at("curriculum/learning-areas") },
+        { sep: "Years 11–12" }, { t: "Senior syllabuses and the QCE", h: "#/curriculum/senior", on: at("curriculum/senior") }];
+    }
+    if (key === "toolkit") {
       var post = function (s, label) { return { t: label, h: "#/posters?set=" + s, on: function (c) { return c.path === "posters" && (c.q.get("set") || "classroom") === s || (s !== "staff" && /^poster\/classroom\//.test(c.path) && (s === "subject") === !!(posterById(c.path.split("/")[2]) || {}).subject) || (s === "staff" && /^poster\/staff\//.test(c.path)); } }; };
       return [
-        { t: "Shared routines", h: "#/resources#routines", on: function (c) { return (c.path === "resources" && c.anchor === "routines") || /^routine\//.test(c.path); } },
-        { t: "Routines by target", h: "#/resources#by-target" },
-        { t: "Teaching moves", h: "#/resources#moves", on: function (c) { return (c.path === "resources" && c.anchor === "moves") || /^move\//.test(c.path); } },
+        { t: "Target guides", h: "#/toolkit#guides", on: function (c) { return (c.path === "toolkit" && (!c.anchor || c.anchor === "guides")) || /^(literacy|numeracy)\/\w+\/\w+$/.test(c.path); } },
+        { t: "Shared routines", h: "#/toolkit#routines", on: function (c) { return (c.path === "toolkit" && c.anchor === "routines") || /^routine\//.test(c.path); } },
+        { t: "Routines by target", h: "#/toolkit#by-target", on: at("toolkit", "by-target") },
+        { t: "Teaching moves", h: "#/toolkit#moves", on: function (c) { return (c.path === "toolkit" && c.anchor === "moves") || /^move\//.test(c.path); } },
         { sep: "Posters" }, post("classroom", "Classroom posters"), post("subject", "Subject examples"), post("staff", "Staff guides")
       ];
     }
-    if (key === "framework") {
-      var fw = function (id, label) { return { t: label, h: "#/framework#" + id }; };
-      return [fw("layers", "Three layers"), fw("stages", "Four stages"), fw("areas", "Literacy and numeracy"), fw("why", "Why whole-school"), fw("documents", "How the pieces fit"),
-        { sep: "" }, { t: "Progressions", h: "#/progressions", on: function (c) { return c.path === "progressions"; } },
-        { sep: "" }, fw("tier2", "Tier 2 referral"), fw("data-tracking", "Data tracking"), fw("roles", "Roles"), fw("next-steps", "Next steps"), fw("questions", "Questions")];
+    if (key === "support") {
+      var sp = function (id, label) { return { t: label, h: "#/support#" + id, on: at("support", id) }; };
+      return [sp("levels", "Levels of support"), sp("referral", "Referral points"), sp("process", "Process"), sp("eald", "EAL/D students"), { sep: "" }, { t: "Learning Enhancement role", h: "#/role/learning-support" }];
+    }
+    if (key === "admin") {
+      var ad = function (id, label) { return { t: label, h: "#/admin#" + id, on: at("admin", id) }; };
+      return [ad("sitemap", "Site map"), ad("roadmap", "Development roadmap"), ad("decisions", "Decisions"), ad("questions", "Questions for review"), ad("review", "Review notes"), ad("sources", "Sources"), { sep: "" }, { t: "Glossary", h: "#/glossary", on: at("glossary") }];
     }
     return null;
   }
@@ -86,15 +92,16 @@
     var qi = raw.indexOf("?");
     return { path: qi >= 0 ? raw.slice(0, qi) : raw, q: new URLSearchParams(qi >= 0 ? raw.slice(qi + 1) : ""), anchor: anchor };
   }
-  var SECTION_NAMES = { literacy: "Literacy", numeracy: "Numeracy", subjects: "Subjects", resources: "Resources", framework: "Framework" };
+  var SECTION_NAMES = { framework: "The Framework", roles: "Your role", curriculum: "Curriculum links", toolkit: "Toolkit", support: "Support", admin: "Admin" };
+  var SECTION_HOME = { framework: "#/framework", roles: "#/roles", curriculum: "#/curriculum", toolkit: "#/toolkit", support: "#/support", admin: "#/admin" };
   function subnav(key) {
     var items = subnavItems(key);
     if (!items) return "";
     var c = currentCtx();
-    var h = '<nav class="subnav" aria-label="' + esc(SECTION_NAMES[key]) + ' sections"><div class="wrap subnav-inner"><a class="sn-title" href="' + (key === "subjects" ? "#/subjects" : "#/" + key) + '">' + esc(SECTION_NAMES[key]) + "</a>";
+    var h = '<nav class="subnav" aria-label="' + esc(SECTION_NAMES[key]) + ' sections"><div class="wrap subnav-inner"><a class="sn-title" href="' + SECTION_HOME[key] + '">' + esc(SECTION_NAMES[key]) + "</a>";
     items.forEach(function (it) {
       if (it.sep !== undefined) { h += '<span class="sn-sep">' + esc(it.sep) + "</span>"; return; }
-      var active = it.on ? it.on(c) : (c.anchor && it.h.split("#")[2] === c.anchor && it.h.indexOf("#/" + c.path) === 0);
+      var active = it.on ? it.on(c) : false;
       h += '<a href="' + it.h + '"' + (active ? ' aria-current="true" class="on"' : "") + ">" + esc(it.t) + "</a>";
     });
     return h + "</div></nav>";
@@ -121,33 +128,23 @@
       if (right > inner.clientWidth) inner.scrollLeft = right - inner.clientWidth + 40;   // only scroll when the active item would be hidden
     }
   }
+  function crumbs(list) {
+    return '<div class="wrap"><nav class="crumbs" aria-label="Breadcrumb">' + list.map(function (c, i) {
+      return i === list.length - 1 ? esc(c[1]) : '<a href="' + c[0] + '">' + esc(c[1]) + "</a>";
+    }).join(" › ") + "</nav></div>";
+  }
+  function ext(href, label) { return '<a class="ext" href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(label) + ' <span aria-hidden="true">↗</span></a>'; }
+  function gcLink(areaId, sub) {
+    var c = B.subCodes[areaId][sub];
+    return c ? (areaId === "literacy" ? B.links.gcLiteracy : B.links.gcNumeracy) + "?element=" + c[0] + "&sub-element=" + c[1] : (areaId === "literacy" ? B.links.gcLiteracy : B.links.gcNumeracy);
+  }
+  function acYearLink(area, y) { return B.links.acYear.replace("{area}", area).replace("{year}", y === "P" ? "foundation-year" : "year-" + y); }
+  function hero(kicker, title, lead, actions) {
+    return '<section class="hero"><div class="wrap"><div class="kicker">' + esc(kicker) + "</div><h1>" + esc(title) + "</h1>" + (lead ? '<p class="lead">' + md(lead) + "</p>" : "") +
+      (actions && actions.length ? '<div class="actions">' + actions.map(function (a, i) { return '<a class="btn ' + (i ? "btn-ghost" : "btn-light") + '" href="' + a[0] + '">' + esc(a[1]) + "</a>"; }).join("") + "</div>" : "") + "</div></section>";
+  }
 
-  /* ---------- home (landing page and site map) ---------- */
-  // Site-map groups for one section, as labelled columns. Built from subnavItems() so they match the section bars.
-  function sitemapGroups(key) {
-    var items = subnavItems(key) || [], groups = [], cur = { label: "Sections", links: [] };
-    items.forEach(function (it) {
-      if (it.sep !== undefined) {
-        if (cur.links.length) groups.push(cur);
-        cur = { label: it.sep || "More", links: [] };
-        return;
-      }
-      cur.links.push(it);
-    });
-    if (cur.links.length) groups.push(cur);
-    return groups.map(function (g) {
-      return '<div class="sm-group"><h3>' + esc(g.label) + "</h3><ul>" + g.links.map(function (it) { return '<li><a href="' + it.h + '">' + esc(it.t) + "</a></li>"; }).join("") + "</ul></div>";
-    }).join("");
-  }
-  function miniTargets(a) {
-    var A = C[a];
-    var h = '<div class="sm-group sm-group-wide"><h3>Every target</h3><div class="sm-targets"><span></span>' + A.domains.map(function (d) { return '<span class="h">' + esc(d.name) + "</span>"; }).join("");
-    C.stages.forEach(function (s) {
-      h += '<span class="s stage-' + s.id + '">' + esc(s.name) + "</span>";
-      A.domains.forEach(function (d) { h += '<a href="' + targetHref(a, s.id, d.id) + '" title="' + esc(s.name + " · " + d.name) + '">' + esc(s.years) + "</a>"; });
-    });
-    return h + "</div></div>";
-  }
+  /* ---------- home ---------- */
   function domainStrip(A) {
     return '<div class="dom-strip">' + A.domains.map(function (d) {
       return '<a class="dom-card" href="#/' + A.id + '#domains">' + icon(DOMAIN_ICON[d.id], 30) + "<b>" + esc(d.name) + "</b><span>" + esc(d.plain) + "</span></a>";
@@ -155,81 +152,47 @@
   }
   function renderHome() {
     var o = C.overview;
-    var count = function (obj) { return Object.keys(obj).length; };
-    var targets = 0;
-    ["literacy", "numeracy"].forEach(function (a) { targets += C.stages.length * C[a].domains.length; });
-
-    // 1. The start
     var h = '<section class="hero"><div class="wrap">' +
       '<div class="kicker">' + esc(C.meta.school) + " · " + esc(C.meta.status) + "</div>" +
       "<h1>Literacy and Numeracy Framework</h1>" +
-      '<p class="lead">What every student should be able to do at each stage from Prep to Year 12, how English and Mathematics teach it, and what every other subject does, with the routines, posters and curriculum links behind it.</p>' +
-      '<div class="actions"><a class="btn btn-light" href="#find">Find your way</a><a class="btn btn-ghost" href="#/subjects">Go to your subject</a><a class="btn btn-ghost" href="#/framework">About the Framework</a></div>' +
+      '<p class="lead">What every student should be able to do at each stage from Prep to Year 12, who teaches it, and what that means in your classroom.</p>' +
+      '<div class="actions"><a class="btn btn-light" href="#/roles">What do I do?</a><a class="btn btn-ghost" href="#/framework">About the Framework</a></div>' +
       "</div></section>";
 
-    // 2. Rationale
+    h += '<section class="section" id="start"><div class="wrap"><h2>Start here</h2><div class="doors">' + [
+      ["#/roles", "Your role", "What you are responsible for, what it looks like in your lessons, and where it sits in your curriculum. Choose English, Mathematics, Junior School or your subject.", "users"],
+      ["#/framework", "The Framework", "Why we have it, the four stages, the 24 stage targets, and how responsibility is shared.", "blocks"],
+      ["#/curriculum", "Curriculum links", "Where the targets come from: the national progressions, AC v9 English and Mathematics, and the senior syllabuses and QCE.", "book"],
+      ["#/toolkit", "Toolkit", "The target guides, shared routines, teaching moves and posters for your classroom.", "list"],
+      ["#/support", "Support", "Universal, targeted and intensive support, the referral points, and EAL/D students.", "question"]
+    ].map(function (d) { return '<a class="card door" href="' + d[0] + '">' + icon(d[3], 28) + "<h3>" + esc(d[1]) + " →</h3><p>" + esc(d[2]) + "</p></a>"; }).join("") + "</div></div></section>";
+
     h += '<section class="section home-rationale" id="rationale"><div class="wrap">' +
       '<div class="kicker-dark">Why this Framework</div>' +
       '<p class="rationale-statement">' + md(o.rationale) + "</p>" +
       '<div class="grid-3 principles">' + o.principles.map(function (p, i) {
         return '<div class="card principle"><span class="pr-num">' + (i + 1) + "</span><h3>" + esc(p.t) + "</h3><p>" + md(p.d) + "</p></div>";
-      }).join("") + "</div>" +
-      '<div class="stat-strip">' + [
-        ["13", "year levels, Prep to Year 12"], [String(C.stages.length), "developmental stages"], ["6", "domains: 3 literacy, 3 numeracy"],
-        [String(targets), "stage targets"], [String(count(C.routines)), "shared routines"], [String(C.moves.length), "teaching moves"]
-      ].map(function (s) { return '<div class="stat"><b>' + s[0] + "</b><span>" + esc(s[1]) + "</span></div>"; }).join("") + "</div>" +
-      "</div></section>";
+      }).join("") + "</div></div></section>";
 
-    // 3. From the Statement and Framework
-    h += '<section class="section" id="develops"><div class="wrap"><h2>How this develops, Prep to Year 12</h2>' +
-      '<p class="section-intro">' + md(o.intention) + '</p><div class="stage-band">' +
-      C.stages.map(function (s) { return '<div class="stage-card stage-' + s.id + '"><div class="s-name">' + esc(s.name) + '</div><div class="s-years">' + esc(s.long) + "</div><p>" + esc(s.plain) + "</p></div>"; }).join("") +
+    h += '<section class="section" id="role-pick"><div class="wrap"><div class="find-grid">' +
+      '<div class="card"><h3>I teach…</h3><div class="home-subjects">' + B.roles.map(function (r) { return '<a href="#/role/' + r.id + '">' + esc(r.short) + "</a>"; }).join("") + "</div></div>" +
+      '<form class="card home-find" id="find-target" aria-label="Find a target"><h3>Go straight to a target</h3>' +
+        '<div class="find-fields"><label>Area<select name="area"><option value="literacy">Literacy</option><option value="numeracy">Numeracy</option></select></label>' +
+        '<label>Stage<select name="stage">' + C.stages.map(function (s) { return '<option value="' + s.id + '">' + esc(s.name + " (" + s.years + ")") + "</option>"; }).join("") + "</select></label>" +
+        '<label>Domain<select name="domain"></select></label></div>' +
+        '<button class="btn btn-solid" type="submit">Open the guide</button></form>' +
       "</div></div></section>";
 
     ["literacy", "numeracy"].forEach(function (a) {
       var A = C[a];
       h += '<section class="section home-area" id="home-' + a + '"><div class="wrap"><div class="card area-block">' +
-        '<div class="area-head"><h2>' + esc(A.name) + '</h2><a class="btn btn-outline" href="#/' + a + '">Explore ' + esc(A.name.toLowerCase()) + " →</a></div>" +
+        '<div class="area-head"><h2>' + esc(A.name) + '</h2><a class="btn btn-outline" href="#/' + a + '">' + esc(A.name) + " →</a></div>" +
         '<p class="area-statement">' + md(a === "literacy" ? o.statementLiteracy : o.statementNumeracy) + "</p>" +
-        '<p class="area-def"><span>Framework definition</span>' + md(A.definition) + "</p>" +
         domainStrip(A) +
         '<p class="area-goal"><span>Our goal</span>' + md(a === "literacy" ? o.literacyGoal : o.numeracyGoal) + "</p>" +
         "</div></div></section>";
     });
-
-    h += '<section class="section"><div class="wrap"><blockquote class="home-goal"><span>Our goal</span>' + md(o.goal) + "</blockquote></div></section>";
-
-    // 4. Find your way
-    h += '<section class="section home-nav" id="find"><div class="wrap"><h2>Find your way</h2>' +
-      '<div class="find-grid">' +
-        '<form class="card home-find" id="find-target" aria-label="Find a target"><h3>Go straight to a target</h3>' +
-          '<div class="find-fields"><label>Area<select name="area"><option value="literacy">Literacy</option><option value="numeracy">Numeracy</option></select></label>' +
-          '<label>Stage<select name="stage">' + C.stages.map(function (s) { return '<option value="' + s.id + '">' + esc(s.name + " (" + s.years + ")") + "</option>"; }).join("") + "</select></label>" +
-          '<label>Domain<select name="domain"></select></label></div>' +
-          '<button class="btn btn-solid" type="submit">Open the target</button></form>' +
-        '<div class="card"><h3>Start from your subject</h3><p class="small muted" style="margin:0 0 8px">Everything for your subject on one page: literacy and numeracy strategies for every stage, the routines and your posters.</p>' +
-          '<div class="home-subjects">' + SUBJECT_PAGES.map(function (sp) { return '<a href="#/subject/' + sp.id + '">' + esc(sp.name) + "</a>"; }).join("") + "</div>" +
-        "</div>" +
-      "</div>" +
-      '<div class="quick-links">' + [
-        ["#/literacy", "Literacy"], ["#/numeracy", "Numeracy"], ["#/subjects", "Subjects"], ["#/resources", "Resources"],
-        ["#/framework", "Framework"], ["#/posters?set=classroom", "Posters"], ["#/resources#routines", "Shared routines"], ["#/progressions", "Progressions"]
-      ].map(function (l) { return '<a class="quick" href="' + l[0] + '">' + esc(l[1]) + "</a>"; }).join("") + "</div>" +
-      "</div></section>";
-
-    // 5. Everything on this site: full-width tiles, one per section, stacked
-    var tileRow = function (key, title, href, desc, extra) {
-      return '<div class="card sm-row"><div class="sm-intro"><h2><a href="' + href + '">' + esc(title) + '</a></h2><p>' + esc(desc) + '</p><a class="btn btn-outline" href="' + href + '">Open ' + esc(title) + " →</a></div>" +
-        '<div class="sm-links">' + sitemapGroups(key) + (extra || "") + "</div></div>";
-    };
-    h += '<section class="section" id="sitemap"><div class="wrap"><h2>Everything on this site</h2><p class="section-intro">Every section and its parts. The same links appear in the bar under the header on each section’s pages.</p><div class="sitemap-rows">' +
-      tileRow("literacy", "Literacy", "#/literacy", "Information: what literacy is, its three domains, the target for every stage, and how English teaches it.", miniTargets("literacy")) +
-      tileRow("numeracy", "Numeracy", "#/numeracy", "Information: what numeracy is, its three domains, the target for every stage, and how Mathematics teaches it.", miniTargets("numeracy")) +
-      tileRow("subjects", "Subjects", "#/subjects", "Strategies: one page per subject with its literacy and numeracy strategies for every stage, the routines to use and its posters.") +
-      tileRow("resources", "Resources", "#/resources", "Shared tools: the routines, teaching moves and posters every subject uses.",
-        '<div class="sm-group"><h3>Teaching moves</h3><ul>' + C.moves.map(function (m) { return '<li><a href="#/move/' + m.id + '">' + esc(m.name) + "</a></li>"; }).join("") + "</ul></div>") +
-      tileRow("framework", "Framework", "#/framework", "About the Framework: the stages, progressions, Tier 2 referral, data tracking, roles, next steps and review questions.") +
-      "</div></div></section>";
+    h += '<section class="section"><div class="wrap"><p class="small muted">Looking for something else? The <a href="#/admin#sitemap">site map</a> lists every page, and the <a href="#/glossary">glossary</a> explains the terms.</p></div></section>';
 
     page("home", "Home", h);
 
@@ -242,104 +205,75 @@
     fillDomains();
     f.area.addEventListener("change", fillDomains);
     f.addEventListener("submit", function (e) { e.preventDefault(); location.hash = targetHref(f.area.value, f.stage.value, f.domain.value); });
-    var jumps = main.querySelectorAll('a[href="#find"]');
-    for (var i = 0; i < jumps.length; i++) jumps[i].addEventListener("click", function (e) { e.preventDefault(); scrollToId("find"); });
   }
 
-  /* ---------- framework (about the framework itself) ---------- */
+  /* ---------- the Framework ---------- */
+  function targetsGrid(A) {
+    return linkGrid(A, C.stages, function (s, d) { return md(A.targets[s.id][d.id]); }, function (s, d) { return targetHref(A.id, s.id, d.id); }, A.name + " targets");
+  }
+  function modelTable() {
+    return '<div class="model-grid">' + B.model.map(function (m) {
+      return '<div class="card model model-' + m.id + '"><div class="model-name">' + esc(m.name) + '</div><div class="model-who">' + esc(m.who) + "</div>" +
+        "<dl><dt>The job</dt><dd>" + md(m.job) + "</dd><dt>Where it comes from</dt><dd>" + md(m.from) + "</dd><dt>Time</dt><dd>" + md(m.time) + "</dd><dt>Not this</dt><dd>" + md(m.not) + "</dd></dl></div>";
+    }).join("") + "</div>";
+  }
   function renderFramework() {
     var o = C.overview, I = C.implementation;
-    var h = '<section class="hero"><div class="wrap">' +
-      '<div class="kicker">The Framework · ' + esc(C.meta.status) + "</div>" +
-      "<h1>About the Framework</h1>" +
-      '<p class="lead">' + md(o.intention) + "</p>" +
-      '<div class="actions"><a class="btn btn-light" href="#/literacy">Literacy</a><a class="btn btn-light" href="#/numeracy">Numeracy</a><a class="btn btn-ghost" href="#/subjects">Your subject</a><a class="btn btn-ghost" href="#/resources">Resources</a></div>' +
-      "</div></section>";
+    var h = hero("The Framework · " + C.meta.status, "The Framework", o.intention, [["#/framework#targets", "The 24 targets"], ["#/framework#responsibility", "Who does what"], ["#/roles", "Your role"]]);
 
-    h += '<section class="section" id="layers"><div class="wrap"><h2>Three layers for every target</h2><div class="grid-3 layers">' +
-      '<div class="card layer"><h3>Target</h3><p class="small" style="margin:0">What a student can do by the end of the stage. One per domain per stage, matching Framework Tables 3 and 6. Found under <a href="#/literacy">Literacy</a> and <a href="#/numeracy">Numeracy</a>.</p></div>' +
-      '<div class="card layer"><h3>Lead method</h3><p class="small" style="margin:0">How English (literacy) or Mathematics (numeracy) teaches it explicitly. The Junior School class teacher leads P–6. Found under <a href="#/subjects">Subjects</a>.</p></div>' +
-      '<div class="card layer"><h3>Subject strategy</h3><p class="small" style="margin:0">What Science, Humanities, Health and PE, and Technologies teachers do, grounded in each subject’s own achievement standard. Found under <a href="#/subjects">Subjects</a>.</p></div>' +
+    h += '<section class="section" id="why"><div class="wrap"><div class="grid-2">' +
+      '<div class="card"><h2>Why a whole-school approach</h2><p>' + md(o.rationale) + "</p><ul>" + o.why.map(function (w) { return "<li>" + md(w) + "</li>"; }).join("") + "</ul></div>" +
+      '<div class="card"><h2>Our goal</h2><p>' + md(o.goal) + '</p><div class="stat-strip compact">' + [
+        ["4", "stages, Prep to Year 12"], ["6", "domains"], ["24", "stage targets"], [String(Object.keys(C.routines).length), "shared routines"]
+      ].map(function (s) { return '<div class="stat"><b>' + s[0] + "</b><span>" + esc(s[1]) + "</span></div>"; }).join("") + "</div></div>" +
       "</div></div></section>";
 
+    h += '<section class="section" id="areas"><div class="wrap"><div class="grid-2">';
+    ["literacy", "numeracy"].forEach(function (id) {
+      var A = C[id];
+      h += '<div class="card"><h2>' + esc(A.name) + '</h2><p class="muted small"><strong>Definition.</strong> ' + md(A.definition) + "</p><p>" + md(A.challenge) + "</p>" +
+        domainStrip(A) + '<p style="margin:12px 0 0"><a class="btn btn-outline" href="#/' + id + '">More about ' + esc(A.name.toLowerCase()) + " →</a></p></div>";
+    });
+    h += "</div></div></section>";
+
     h += '<section class="section" id="stages"><div class="wrap"><h2>Four stages, used everywhere</h2>' +
-      '<p class="section-intro">Every target, method and subject strategy is organised by the same four developmental stages, Prep to Year 12.</p><div class="grid-4">';
+      '<p class="section-intro">Every target, method and strategy is organised by the same four developmental stages. The stages are not the same as ACARA’s progression levels or the EAL/D phases (see the <a href="#/glossary">glossary</a>).</p><div class="grid-4">';
     C.stages.forEach(function (s) {
       h += '<div class="stage-card stage-' + s.id + '"><div class="s-name">' + esc(s.name) + '</div><div class="s-years">' + esc(s.long) + "</div><p>" + esc(s.plain) + "</p></div>";
     });
     h += "</div></div></section>";
 
-    h += '<section class="section" id="areas"><div class="wrap"><div class="grid-2">';
-    ["literacy", "numeracy"].forEach(function (id) {
-      var A = C[id];
-      h += '<div class="card"><h2>' + esc(A.name) + "</h2>" +
-        '<p class="muted small"><strong>Definition.</strong> ' + md(A.definition) + "</p>" +
-        "<p>" + md(A.challenge) + "</p>" +
-        '<div class="grid-3" style="gap:10px;margin:12px 0">';
-      A.domains.forEach(function (d) {
-        h += '<div style="border:1px solid var(--line);border-radius:8px;padding:10px"><strong style="font-size:.92rem">' + esc(d.name) + '</strong><div class="small muted">' + esc(d.plain) + "</div></div>";
-      });
-      h += '</div><a class="btn btn-outline" href="#/' + id + '">' + esc(A.name) + " information →</a></div>";
-    });
-    h += "</div></div></section>";
+    h += '<section class="section" id="targets"><div class="wrap"><h2>The 24 stage targets</h2>' +
+      '<p class="section-intro">One target per domain per stage: what a student can do by the end of the stage. <strong>Click a target</strong> for its classroom guide. To see where each one comes from, go to <a href="#/curriculum/targets">Progressions to targets</a>.</p>';
+    ["literacy", "numeracy"].forEach(function (a) { h += '<h3 class="grid-title">' + esc(C[a].name) + "</h3>" + targetsGrid(C[a]); });
+    h += '<p class="grid-hint">Extending targets are checked in Year 10, where the Australian Curriculum ends. In Years 11–12 they continue through the <a href="#/curriculum/senior">senior English and Mathematics syllabuses</a>.</p></div></section>';
 
-    h += '<section class="section" id="why"><div class="wrap"><div class="grid-2">' +
-      '<div class="card"><h2>Why a whole-school approach</h2><ul>' + o.why.map(function (w) { return "<li>" + md(w) + "</li>"; }).join("") + "</ul>" +
-      '<p class="muted small" style="margin:0">' + md(o.goal) + "</p></div>" +
-      '<div class="card"><h2>How to use this site</h2><ol class="steps">' +
-      '<li><strong><a href="#/literacy">Literacy</a> and <a href="#/numeracy">Numeracy</a></strong> explain what each is, its domains, and the target for every stage. Click a target for its full classroom guide.</li>' +
-      '<li><strong><a href="#/subjects">Subjects</a></strong> gives each teacher one page: English, Mathematics, Junior School, Science, Humanities, Health and PE, and Technologies.</li>' +
-      '<li><strong><a href="#/resources">Resources</a></strong> holds the shared routines, teaching moves and posters that every subject uses.</li>' +
-      "<li><strong>Framework</strong> (this page) covers the stages, progressions, Tier 2 referral, data tracking, roles and next steps.</li>" +
-      "</ol></div></div></div></section>";
+    h += '<section class="section" id="responsibility"><div class="wrap"><h2>Who does what: lead, apply, reinforce</h2>' +
+      '<p class="section-intro">English and Mathematics <strong>lead</strong>: they teach the skill first and explicitly. Every other subject <strong>applies</strong> it: it teaches its own version of the skill, inside its own content. Everyone <strong>reinforces</strong> it with the shared routines. This is how literacy and numeracy fit inside every teacher’s core responsibility to their own curriculum.</p>' +
+      modelTable() +
+      '<div class="card example-flow"><h3>One target, four classrooms: Consolidating writing (Years 7–9)</h3><p class="small muted">' + md(C.literacy.targets.consolidating.writing) + '</p><ul class="flow">' +
+        '<li><b>English (lead)</b> teaches the multi-paragraph, evidence-based response and the sentence strategies inside it, and assesses them.</li>' +
+        '<li><b>Science (apply)</b> teaches how a practical report’s discussion uses the same structure: claim, evidence from the data, reasoning.</li>' +
+        '<li><b>Humanities (apply)</b> teaches a historical argument: for example, why the 1916 conscription referendum failed, with evidence from sources.</li>' +
+        '<li><b>Health and PE (apply)</b> teaches a short TEEL justification of a tactical or health decision.</li>' +
+        '<li><b>Everyone (reinforce)</b> uses the same TEEL words, the same correction codes and the same outline routine.</li></ul>' +
+        '<p style="margin:10px 0 0"><a class="btn btn-outline" href="#/roles/compare">Compare every subject →</a> <a class="btn btn-outline" href="#/roles">Find your role →</a></p></div>' +
+      "</div></section>";
 
-    h += '<section class="section" id="documents"><div class="wrap"><h2>How the pieces fit</h2><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Document</th><th>What it contains</th></tr></thead><tbody>';
-    o.documents.forEach(function (d) { h += "<tr><td><strong>" + esc(d.name) + "</strong></td><td>" + md(d.what) + "</td></tr>"; });
-    h += "</tbody></table></div></div></section>";
-
-    h += '<section class="section" id="progressions-intro"><div class="wrap"><div class="card"><h2>Progressions</h2>' +
-      '<p>' + md(C.progressions.what) + " " + md(C.progressions.notCurriculum) + "</p>" +
-      '<div class="chips"><a class="chip" href="#/progressions?set=literacy">Literacy sub-elements</a><a class="chip" href="#/progressions?set=numeracy">Numeracy sub-elements</a><a class="chip" href="#/progressions?set=subjects">Subject evidence</a></div></div></div></section>';
-
-    h += '<section class="section" id="tier2"><div class="wrap"><h2>Tier 2 referral points</h2><p class="section-intro">Points where students not yet secure in a constrained skill are referred for Tier 2 support. They are built into the targets and feed the Tier 1–3 intervention plan, which is still to be written.</p>' +
-      ["literacy", "numeracy"].map(function (a) {
-        var pts = I.tier2.filter(function (t) { return t.area === a; });
-        var proposed = pts.some(function (t) { return t.proposed; });
-        return "<h3 style=\"margin-top:18px\">" + esc(C[a].name) + (proposed ? ' <span class="pill warn">Proposed</span>' : "") + "</h3>" +
-          (proposed ? '<p class="small muted">Each sits where the progressions show a constrained numeracy skill concluding. Thresholds to be agreed with the Mathematics Head of Department and the Diverse Learners team.</p>' : "") +
-          '<div class="tier-list">' + pts.map(function (t) { return '<a class="card tier' + (t.proposed ? " proposed" : "") + '" href="' + t.link + '"><b>' + esc(t.when) + "</b><span>" + md(t.what) + "</span></a>"; }).join("") + "</div>";
-      }).join("") + "</div></section>";
-
-    h += '<section class="section" id="data-tracking"><div class="wrap"><h2>Data tracking map</h2><p class="section-intro">What evidence tracks student progress against the targets at each stage. NAPLAN falls at the stage boundaries: Year 3 starts Developing, Year 5 is mid-Developing, Year 7 starts Consolidating and Year 9 ends it.</p><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Stage</th><th>Target year</th><th>Standardised evidence</th><th>Teacher-judgement evidence</th><th>To resolve in the data audit</th></tr></thead><tbody>';
+    h += '<section class="section" id="measuring"><div class="wrap"><h2>Measuring progress: the data tracking map</h2><p class="section-intro">What evidence tracks student progress against the targets at each stage. NAPLAN falls at the stage boundaries: Year 3 starts Developing, Year 5 is mid-Developing, Year 7 starts Consolidating and Year 9 ends it. Students below a referral point get <a href="#/support">targeted support</a>.</p><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Stage</th><th>Target year</th><th>Standardised evidence</th><th>Teacher-judgement evidence</th><th>To resolve in the data audit</th></tr></thead><tbody>';
     I.measurement.forEach(function (m) {
       h += '<tr><td class="stage-td stage-' + m.stage + '">' + esc(stage(m.stage).name) + "</td><td>" + esc(m.year) + "</td><td>" + md(m.standardised) + "</td><td>" + md(m.teacher) + "</td><td>" + md(m.gaps) + "</td></tr>";
     });
     h += "</tbody></table></div></div></section>";
 
-    h += '<section class="section" id="roles"><div class="wrap"><div class="grid-2"><div class="card"><h2>Roles and accountability</h2><div class="tbl-wrap" style="box-shadow:none"><table class="tbl"><tbody>' +
-      I.roles.map(function (r) { return "<tr><td><strong>" + esc(r.role) + "</strong></td><td>" + md(r.resp) + "</td></tr>"; }).join("") +
-      '</tbody></table></div><p class="small muted" style="margin:10px 0 0">Role titles are indicative and still to be reconciled with TGS position titles.</p></div>';
-    h += '<div class="card" id="next-steps"><h2>Next steps</h2><ul class="next-list">' +
-      I.nextSteps.map(function (n) {
-        var cls = n.status === "Drafted" ? "ok" : n.status === "Next" ? "next" : "";
-        return '<li><span class="pill ' + cls + '">' + esc(n.status) + "</span><div><strong>" + esc(n.t) + '</strong><div class="small muted">' + md(n.d) + "</div></div></li>";
-      }).join("") + "</ul></div></div></div></section>";
+    h += '<section class="section" id="documents"><div class="wrap"><h2>The Framework documents</h2><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Document</th><th>What it contains</th></tr></thead><tbody>';
+    o.documents.forEach(function (d) { h += "<tr><td><strong>" + esc(d.name) + "</strong></td><td>" + md(d.what) + "</td></tr>"; });
+    h += '</tbody></table></div><p class="small muted">Development steps, decisions and open questions are in <a href="#/admin">Admin</a>.</p></div></section>';
 
-    h += '<section class="section" id="questions"><div class="wrap"><div class="card"><h2>Questions for review</h2><ol>' +
-      I.questions.map(function (x) { return "<li>" + md(x) + "</li>"; }).join("") + "</ol></div></div></section>";
-
-    page("framework", "Framework", h);
+    page("framework", "The Framework", h);
   }
 
   /* ---------- literacy / numeracy: information pages ---------- */
-  function areaViews(A) {
-    return [
-      { id: "targets", label: "Targets" },
-      { id: "focus", label: "Stage focus" },
-      { id: "posters", label: "Staff guides" }
-    ];
-  }
-
   function routineCell(A, sId, dId) {
     var det = A.details[sId + "." + dId] || {};
     return '<div class="cell-routines">' + (det.routines || []).map(function (r) {
@@ -377,19 +311,14 @@
     return h + "</tbody></table></div>";
   }
 
+
   function renderArea(areaId, q) {
     var A = C[areaId], o = C.overview;
-    var view = q.get("view") || "targets";
+    var view = q.get("view") === "focus" ? "focus" : "targets";
     var tableNo = areaId === "literacy" ? "3" : "6";
+    var leadRole = areaId === "literacy" ? "english" : "mathematics";
 
-    var h = '<section class="hero"><div class="wrap">' +
-      '<div class="kicker">' + esc(A.name) + " information</div>" +
-      "<h1>" + esc(A.name) + "</h1>" +
-      '<p class="lead">' + md(A.plain) + "</p>" +
-      '<div class="actions"><a class="btn btn-light" href="#/' + areaId + '?view=targets#grid">Stage targets</a>' +
-      '<a class="btn btn-ghost" href="#/' + areaId + '#teach">How ' + esc(A.lead) + " teaches it</a>" +
-      '<a class="btn btn-ghost" href="#/subjects">' + esc(A.name) + " in your subject</a></div>" +
-      "</div></section>";
+    var h = hero("The Framework · " + A.name, A.name, A.plain, [["#/" + areaId + "#grid", "Stage targets"], ["#/" + areaId + "#who", "Who teaches it"], ["#/curriculum/" + leadRole, "Curriculum links"]]);
 
     h += '<section class="section" id="about"><div class="wrap"><div class="card area-block"><h2>About ' + esc(A.name.toLowerCase()) + "</h2>" +
       '<p class="area-statement">' + md(areaId === "literacy" ? o.statementLiteracy : o.statementNumeracy) + "</p>" +
@@ -397,7 +326,7 @@
       '<p class="area-def"><span>The challenge</span>' + md(A.challenge) + "</p>" +
       '<p class="area-goal"><span>Our goal</span>' + md(areaId === "literacy" ? o.literacyGoal : o.numeracyGoal) + "</p></div></div></section>";
 
-    h += '<section class="section" id="domains"><div class="wrap"><h2>Domains</h2><div class="grid-3">';
+    h += '<section class="section" id="domains"><div class="wrap"><h2>Domains</h2><p class="section-intro">The Framework’s three domains match the three elements of the AC v9 ' + esc(A.name) + ' general capability. <a href="#/progressions?set=' + areaId + '">See every sub-element →</a></p><div class="grid-3">';
     A.domains.forEach(function (d) {
       h += '<div class="card domain-card"><h3>' + esc(d.name) + '</h3><p class="plain">' + esc(d.plain) + "</p><p class=\"small\">" + md(d.def) + "</p><ul>" +
         d.parts.map(function (p) { return "<li>" + md(p) + "</li>"; }).join("") + "</ul></div>";
@@ -405,29 +334,19 @@
     h += "</div></div></section>";
 
     h += '<section class="section" id="grid"><div class="wrap"><h2>Stage targets</h2>' +
-      '<p class="section-intro">The same layout as Framework Table ' + tableNo + ". <strong>Click any cell</strong> to open its classroom guide. For what each subject does, go to <a href=\"#/subjects\">Subjects</a>.</p>";
-    h += '<div class="tabs" role="tablist">' + areaViews(A).map(function (v) {
-      return '<a class="tab" role="tab" aria-selected="' + (v.id === view) + '" href="#/' + areaId + "?view=" + v.id + '#grid">' + esc(v.label) + "</a>";
+      '<p class="section-intro">The same layout as Framework Table ' + tableNo + '. <strong>Click any cell</strong> to open its classroom guide.</p>';
+    h += '<div class="tabs" role="tablist">' + [["targets", "Targets"], ["focus", "Stage focus"]].map(function (v) {
+      return '<a class="tab" role="tab" aria-selected="' + (v[0] === view) + '" href="#/' + areaId + "?view=" + v[0] + '#grid">' + esc(v[1]) + "</a>";
     }).join("") + "</div>";
-    var viewHelp = {
-      targets: "**Targets** are the measurable outcome: what a student can do by the end of the stage. Each one is built from the stage focus.",
-      focus: "**Stage focus** is the Framework's Table " + tableNo + " wording: what teaching concentrates on across the stage. The targets turn each focus into something a student can be seen to do.",
-      posters: "**Staff guides** put each target on one page: what it looks like, the routines, the classroom ideas and what every subject does. Click one to open, print or download it."
-    };
-    if (viewHelp[view]) h += '<p class="view-help">' + md(viewHelp[view]) + "</p>";
+    h += '<p class="view-help">' + md(view === "targets" ? "**Targets** are the measurable outcome: what a student can do by the end of the stage." : "**Stage focus** is the Framework’s Table " + tableNo + " wording: what teaching concentrates on across the stage. Each target turns its focus into something a student can be seen to do.") + "</p>";
 
     h += '<div class="fw-grid-wrap"><table class="fw-grid"><thead><tr><th>Stage</th>';
     A.domains.forEach(function (d) { h += "<th>" + esc(d.name) + "</th>"; });
     if (view === "targets") h += "<th>How we track it</th>";
     h += "</tr></thead><tbody>";
     C.stages.forEach(function (s) {
-      var extra = view === "targets" ? '<span class="s-target">by end of Year ' + esc(s.targetYear) + "</span>" : "";
-      h += "<tr>" + stageCell(s, extra);
+      h += "<tr>" + stageCell(s, view === "targets" ? '<span class="s-target">by end of Year ' + esc(s.targetYear) + "</span>" : "");
       A.domains.forEach(function (d) {
-        if (view === "posters") {
-          h += '<td class="poster-td" data-audit="' + esc(A.name + " grid › Staff guides › " + s.name + " › " + d.name) + '">' + tile(staffHref(areaId, s.id, d.id), staffPoster(A, s, d), "Open the staff guide") + "</td>";
-          return;
-        }
         var inner = md(view === "focus" ? A.focus[s.id][d.id] : A.targets[s.id][d.id]);
         h += '<td data-audit="' + esc(A.name + " grid › " + (view === "focus" ? "Stage focus" : "Targets") + " › " + s.name + " › " + d.name) + '"><a class="cell-link" href="' + targetHref(areaId, s.id, d.id) + '" aria-label="' + esc(A.name + ", " + d.name + ", " + s.name + " stage: open guide") + '">' + inner + '<span class="go">Open guide →</span></a></td>';
       });
@@ -435,40 +354,25 @@
       h += "</tr>";
     });
     h += "</tbody></table></div>";
-    if (view === "targets") h += '<p class="grid-hint"><strong>[audit]</strong> marks evidence that depends on the Year 1 data audit. Extending targets are set at Year 10, where the Australian Curriculum ends; Years 11–12 are not yet mapped to QCE.</p>';
+    if (view === "targets") h += '<p class="grid-hint"><strong>[audit]</strong> marks evidence that depends on the Year 1 data audit. Where each target comes from: <a href="#/curriculum/targets?area=' + areaId + '">progressions to targets</a>. Staff guides for each target are in the <a href="#/posters?set=staff">Toolkit</a>.</p>';
     h += "</div></section>";
 
-    h += '<section class="section" id="teach"><div class="wrap"><h2>How ' + esc(A.lead) + " teaches it</h2>" +
-      '<p class="section-intro">' + md(A.leadWho) + " Each cell shows the target and the explicit teaching behind it. The full " + esc(A.lead) + ' page is under <a href="#/subject/' + (areaId === "literacy" ? "english" : "mathematics") + '">Subjects</a>.</p>' +
-      linkGrid(A, C.stages, function (s, d) { return '<span class="lnk"><b>Target:</b> ' + md(A.targets[s.id][d.id]) + '</span><span class="strat"><b>' + esc(A.lead) + ":</b> " + md(A.method[s.id][d.id]) + "</span>"; },
-        function (s, d) { return targetHref(areaId, s.id, d.id, "method"); }, A.name + " › " + A.lead + " method") +
-      '<div class="card" style="margin-top:16px"><h3>What explicit teaching looks like</h3><div class="tbl-wrap" style="box-shadow:none"><table class="tbl"><thead><tr><th>' + (areaId === "literacy" ? "Literacy element" : "Numeracy element") + "</th><th>What explicit teaching looks like</th></tr></thead><tbody>" +
+    h += '<section class="section" id="who"><div class="wrap"><h2>Who teaches it</h2><div class="grid-3">' +
+      '<a class="card subject-link-card" href="#/role/' + leadRole + '"><span class="pill model-pill lead">Lead</span><h3>' + esc(A.lead) + " →</h3><p>" + md(A.leadWho) + " Teaches every target explicitly and first.</p></a>" +
+      '<a class="card subject-link-card" href="#/role/junior"><span class="pill model-pill lead">Lead, P–6</span><h3>Junior School class teachers →</h3><p>Teach the Foundational and Developing targets in ' + esc(A.lead) + " time.</p></a>" +
+      '<a class="card subject-link-card" href="#/roles/compare"><span class="pill model-pill apply">Apply</span><h3>Every other subject →</h3><p>Teaches its own version of each target, inside its own content. Compare Science, Humanities, Health and PE, and Technologies.</p></a>' +
+      "</div>" +
+      '<div class="card" style="margin-top:16px"><h3>What explicit teaching looks like in ' + esc(A.lead) + '</h3><div class="tbl-wrap" style="box-shadow:none"><table class="tbl"><thead><tr><th>' + (areaId === "literacy" ? "Literacy element" : "Numeracy element") + "</th><th>What explicit teaching looks like</th></tr></thead><tbody>" +
       A.pedagogy.map(function (p) { return "<tr><td><strong>" + esc(p.el) + "</strong></td><td>" + md(p.how) + "</td></tr>"; }).join("") + "</tbody></table></div></div>" +
-      "</div></section>";
-
-    h += '<section class="section" id="across"><div class="wrap"><h2>' + esc(A.name) + " across subjects</h2><div class=\"grid-2\">" +
-      '<div class="card"><h3>What this means across subjects</h3><div class="tbl-wrap" style="box-shadow:none"><table class="tbl"><tbody>' +
+      '<div class="card" style="margin-top:16px"><h3>What this means across subjects</h3><div class="tbl-wrap" style="box-shadow:none"><table class="tbl"><tbody>' +
       C.stages.map(function (s) { return '<tr><td class="stage-td stage-' + s.id + '">' + esc(s.name) + "<br><span style=\"font-weight:400\">" + esc(s.years) + "</span></td><td>" + md(A.acrossSubjects[s.id]) + "</td></tr>"; }).join("") +
-      "</tbody></table></div></div>" +
-      '<div class="card"><h3>' + esc(A.name) + ' in each subject</h3><p class="small muted">Each subject has its own page with its strategies for every stage, the routines to use and its posters.</p><div class="subject-links">' +
-      SUBJECT_PAGES.filter(function (sp) { return !(sp.kind === "lead" && sp.area !== areaId); }).map(function (sp) {
-        return '<a class="subject-link" href="#/subject/' + sp.id + (sp.kind === "subject" ? "#" + areaId : "") + '"><b>' + esc(sp.name) + "</b><span>" + esc(sp.kind === "lead" ? "Leads " + A.name.toLowerCase() : sp.kind === "junior" ? "P–6 class teachers" : "Strategies by stage") + "</span></a>";
-      }).join("") + "</div></div></div></div></section>";
+      "</tbody></table></div></div></div></section>";
 
-    page(areaId, A.name, h);
-    fitPosters();
+    page("framework", A.name, h);
   }
 
-  /* ---------- subjects: one page per teacher ---------- */
-  var SUBJECT_PAGES = [
-    { id: "english", name: "English", kind: "lead", area: "literacy", blurb: "Leads literacy: the explicit teaching of speaking and listening, reading and writing." },
-    { id: "mathematics", name: "Mathematics", kind: "lead", area: "numeracy", blurb: "Leads numeracy: the explicit teaching of number, measurement, geometry, statistics and probability." },
-    { id: "junior", name: "Junior School (P–6)", kind: "junior", blurb: "Class teachers teach literacy and numeracy explicitly through the Foundational and Developing stages." }
-  ].concat(C.subjects.map(function (s) {
-    return { id: s.id, name: s.name, kind: "subject", note: s.note, blurb: "Literacy and numeracy strategies for every stage, grounded in " + s.name + "’s own achievement standard." };
-  }));
+  /* ---------- shared routines and posters for a role ---------- */
   var SUBJECT_WHO = { science: /Science/, humanities: /Humanities|Geography|HASS/, hpe: /Health|HPE/, technologies: /Technolog/ };
-  function subjectPage(id) { for (var i = 0; i < SUBJECT_PAGES.length; i++) if (SUBJECT_PAGES[i].id === id) return SUBJECT_PAGES[i]; return null; }
   function routinesFor(sp) {
     return Object.keys(C.routines).filter(function (r) {
       var R = C.routines[r];
@@ -503,74 +407,338 @@
       '<p><a class="btn btn-outline" href="#/posters?set=staff">Staff guides for every target →</a></p></div></section>';
     return h;
   }
-  function subjectHero(sp, actions) {
-    return '<div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="#/subjects">Subjects</a> › ' + esc(sp.name) + "</nav></div>" +
-      '<section class="hero" style="margin-top:12px"><div class="wrap"><div class="kicker">Subjects</div><h1>' + esc(sp.name) + '</h1><p class="lead">' + esc(sp.blurb) + '</p><div class="actions">' +
-      actions.map(function (a, i) { return '<a class="btn ' + (i ? "btn-ghost" : "btn-light") + '" href="' + a[0] + '">' + esc(a[1]) + "</a>"; }).join("") + "</div></div></section>";
+
+  /* ---------- your role ---------- */
+  function roleById(id) { for (var i = 0; i < B.roles.length; i++) if (B.roles[i].id === id) return B.roles[i]; return null; }
+  function modelById(id) { for (var i = 0; i < B.model.length; i++) if (B.model[i].id === id) return B.model[i]; return null; }
+  function roleSp(r) {
+    if (r.kind === "lead") return { id: r.id, name: r.short, kind: "lead", area: r.area };
+    if (r.kind === "junior") return { id: "junior", name: r.short, kind: "junior" };
+    if (r.kind === "subject") return { id: r.subject, name: r.short, kind: "subject" };
+    if (r.kind === "unmapped") return { id: r.id, name: r.short, kind: "subject" };
+    return null;
+  }
+  function roleCard(r) {
+    var m = modelById(r.model);
+    return '<a class="card role-card" href="#/role/' + r.id + '">' + (m ? '<span class="pill model-pill ' + m.id + '">' + esc(m.name) + "</span>" : "") +
+      "<h3>" + esc(r.name) + ' →</h3><p class="small muted" style="margin:0 0 6px">' + esc(r.band) + "</p><p>" + md(r.sentence) + "</p></a>";
+  }
+  function renderRoles() {
+    var h = hero("Your role", "What do I do?", "Literacy and numeracy are part of every teacher’s job, but the job is different in each subject. Choose your role to see your responsibility, what it looks like in your lessons, and where it sits in your curriculum.", [["#/roles/compare", "Compare subjects"], ["#/framework#responsibility", "Lead, apply, reinforce"]]);
+    h += '<section class="section"><div class="wrap"><h2>Three kinds of responsibility</h2>' + modelTable() + "</div></section>";
+    [["Lead: teach it first and explicitly", ["lead", "junior"]], ["Apply: teach it in your subject", ["subject", "unmapped"]], ["Support and leading", ["support", "leaders"]]].forEach(function (g) {
+      h += '<section class="section"><div class="wrap"><h2>' + esc(g[0]) + '</h2><div class="grid-3">' + B.roles.filter(function (r) { return g[1].indexOf(r.kind) >= 0; }).map(roleCard).join("") + "</div></div></section>";
+    });
+    page("roles", "Your role", h);
   }
 
-  function renderSubjects() {
-    var h = '<section class="hero"><div class="wrap"><div class="kicker">Subjects</div><h1>Literacy and numeracy in your subject</h1>' +
-      '<p class="lead">One page for each teacher: what literacy and numeracy look like in your subject at every stage, the routines to use, and the posters for your room.</p></div></section>';
-    h += '<section class="section"><div class="wrap"><h2>Leading subjects</h2><div class="grid-3">' +
-      SUBJECT_PAGES.filter(function (sp) { return sp.kind !== "subject"; }).map(subjectCard).join("") + "</div>" +
-      '<h2 style="margin-top:28px">Every other subject</h2><div class="grid-2">' +
-      SUBJECT_PAGES.filter(function (sp) { return sp.kind === "subject"; }).map(subjectCard).join("") + "</div>" +
-      '<p class="callout info" style="margin-top:18px">The Arts and Languages, numeracy in English, and literacy in Mathematics are not yet mapped. They can be added the same way.</p></div></section>';
-    page("subjects", "Subjects", h);
-  }
-  function subjectCard(sp) {
-    var n = routinesFor(sp).length;
-    return '<a class="card subject-card" href="#/subject/' + sp.id + '"><h3>' + esc(sp.name) + " →</h3><p>" + esc(sp.blurb) + '</p><span class="small muted">' + n + " shared routines" + (sp.kind === "subject" ? " · 24 stage strategies" : "") + "</span></a>";
-  }
+  function renderRole(id) {
+    var r = roleById(id);
+    if (!r) return renderNotFound();
+    var m = modelById(r.model), sp = roleSp(r), subj = r.subject ? subject(r.subject) : null;
+    var acts = [["#practice", "In your lessons"]];
+    if (r.kind === "lead" || r.kind === "junior") acts.push(["#method", "Your targets"]);
+    if (r.kind === "subject" || r.kind === "unmapped") acts.push(["#literacy", "Your strategies"]);
+    acts.push(["#curriculum", "Your curriculum"], ["#first-weeks", "Your first four weeks"]);
+    var h = crumbs([["#/roles", "Your role"], ["", r.name]]) +
+      '<section class="hero" style="margin-top:12px"><div class="wrap"><div class="kicker">Your role' + (m ? " · " + esc(m.name) : "") + " · " + esc(r.band) + "</div><h1>" + esc(r.name) + '</h1><p class="lead">' + md(r.sentence) + '</p><div class="actions">' +
+      acts.map(function (a, i) { return '<a class="btn ' + (i ? "btn-ghost" : "btn-light") + '" href="' + a[0] + '">' + esc(a[1]) + "</a>"; }).join("") + "</div></div></section>";
 
-  function renderSubject(id) {
-    var sp = subjectPage(id);
-    if (!sp) return renderNotFound();
-    var h;
-    if (sp.kind === "subject") {
-      var subj = subject(sp.id);
-      h = subjectHero(sp, [["#literacy", "Literacy strategies"], ["#numeracy", "Numeracy strategies"], ["#routines", "Routines"], ["#posters", "Posters"]]);
-      if (sp.note) h += '<div class="wrap"><p class="callout info" style="margin-top:18px">' + md(sp.note) + "</p></div>";
+    h += '<section class="section" id="responsibility"><div class="wrap"><div class="grid-2">' +
+      '<div class="card resp-card"><h2>Your responsibility</h2>' + (m ? '<p><span class="pill model-pill ' + m.id + '">' + esc(m.name) + "</span> " + md(m.job) + '</p><p class="small"><strong>Time:</strong> ' + md(m.time) + "</p>" : "") +
+        (m && m.id !== "lead" ? "" : "") + '<p class="small muted" style="margin:0">Everyone also <strong>reinforces</strong>: uses the <a href="#/toolkit#routines">shared routines</a> and the same words as every other classroom.</p></div>' +
+      '<div class="card resp-card not"><h2>Not your responsibility</h2><ul>' + r.notMine.map(function (n) { return "<li>" + md(n) + "</li>"; }).join("") + "</ul></div>" +
+      "</div></div></section>";
+
+    h += '<section class="section" id="practice"><div class="wrap"><h2>What it looks like</h2><div class="grid-3">' +
+      [["In a lesson", r.lesson], ["In a unit", r.unit], ["In assessment", r.assessment]].map(function (x) { return '<div class="card"><h3>' + x[0] + "</h3><p>" + md(x[1]) + "</p></div>"; }).join("") + "</div>";
+    if (r.texts) {
+      h += '<h3 style="margin-top:20px">Literacy and numeracy in ' + esc(r.short) + '</h3><div class="grid-3">' +
+        [["Texts students read and write", r.texts], ["Words to teach", r.words], ["Maths students use", r.maths]].map(function (x) { return '<div class="card profile"><h4>' + x[0] + "</h4><p>" + md(x[1]) + "</p></div>"; }).join("") + "</div>";
+    }
+    h += "</div></section>";
+
+    if (r.kind === "lead") {
+      var A = C[r.area];
+      h += '<section class="section" id="method"><div class="wrap"><h2>Your targets and how you teach them</h2>' +
+        '<p class="section-intro">' + md(A.leadWho) + " Each cell is the target and the explicit teaching behind it. Click a cell for the full guide.</p>" +
+        linkGrid(A, C.stages, function (s, d) { return '<span class="lnk"><b>Target:</b> ' + md(A.targets[s.id][d.id]) + '</span><span class="strat"><b>' + esc(r.short) + ":</b> " + md(A.method[s.id][d.id]) + "</span>"; },
+          function (s, d) { return targetHref(r.area, s.id, d.id, "method"); }, r.short + " method") +
+        '<p class="callout info" style="margin-top:14px">' + (r.area === "literacy" ? "**Numeracy in English** is not yet mapped. AC v9 English uses numeracy when students read and judge numbers, statistics and data used as evidence in texts." : "**Literacy in Mathematics** is assessed in Years 11–12 through the objectives *Communicate mathematical knowledge* and *Justify procedures and decisions*, and the written problem-solving and modelling task. Years 7–10 are not yet mapped.").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\*(.+?)\*/g, "<em>$1</em>") + "</p>" +
+        "</div></section>";
+    } else if (r.kind === "junior") {
+      var p6 = C.stages.filter(function (s) { return s.id === "foundational" || s.id === "developing"; });
+      h += '<section class="section" id="method"><div class="wrap"><h2>Your targets and how you teach them</h2>';
       ["literacy", "numeracy"].forEach(function (a) {
         var A = C[a];
-        h += '<section class="section" id="' + a + '"><div class="wrap"><h2>' + esc(A.name) + " in " + esc(sp.name) + "</h2>" +
-          '<p class="section-intro">' + (a === "numeracy" ? "In every subject other than Mathematics: <strong>identify</strong> the maths, <strong>check the prerequisite</strong> before the unit, and <strong>model applying it</strong>. Don’t re-teach Mathematics. " : "") +
-          "<strong>Link</strong> is what " + esc(sp.name) + "’s own achievement standard asks for; <em>grey italic</em> means it isn’t required there, so the strategy is an opportunity. Click a cell for the full guide.</p>" +
+        h += '<h3 class="grid-title" id="' + a + '">' + esc(A.name) + ", Prep to Year 6</h3>" +
+          linkGrid(A, p6, function (s, d) { return '<span class="lnk"><b>Target:</b> ' + md(A.targets[s.id][d.id]) + '</span><span class="strat"><b>Class teacher:</b> ' + md(A.method[s.id][d.id]) + "</span>"; },
+            function (s, d) { return targetHref(a, s.id, d.id, "method"); }, "Junior School › " + A.name);
+      });
+      h += '<p class="callout info" style="margin-top:14px">Specialist teachers in the Junior School (for example Science or Health and PE) will find their strategies on their own subject page.</p></div></section>';
+    } else if (r.kind === "subject") {
+      ["literacy", "numeracy"].forEach(function (a) {
+        var A = C[a];
+        h += '<section class="section" id="' + a + '"><div class="wrap"><h2>' + esc(A.name) + " in " + esc(r.short) + ": your strategies</h2>" +
+          '<p class="section-intro">' + (a === "numeracy" ? "Outside Mathematics: <strong>identify</strong> the maths, <strong>check the prerequisite</strong> before the unit, and <strong>model applying it</strong>. Don’t re-teach Mathematics. " : "Teach your subject’s own version of each target. ") +
+          "<strong>Link</strong> is what " + esc(r.short) + "’s own achievement standard asks for; <em>grey italic</em> means it isn’t required there, so the strategy is an opportunity. Click a cell for the full guide.</p>" +
+          (subj && subj.note ? '<p class="callout info">' + md(subj.note) + "</p>" : "") +
           linkGrid(A, C.stages, function (s, d) {
             var c = A.subjectCells[subj.id][s.id][d.id];
             return '<span class="lnk' + (c.gap ? " gap" : "") + '"><b>Link:</b> ' + md(c.l) + '</span><span class="strat"><b>Strategy:</b> ' + md(c.s) + "</span>";
-          }, function (s, d) { return targetHref(a, s.id, d.id, subj.id); }, sp.name + " › " + A.name) +
-          '<p class="small" style="margin-top:8px"><a href="#/progressions?set=subjects&subject=' + subj.id + "&kind=" + a + '">' + esc(sp.name) + "’s " + esc(A.name.toLowerCase()) + " evidence, year by year →</a></p>" +
+          }, function (s, d) { return targetHref(a, s.id, d.id, subj.id); }, r.short + " › " + A.name) +
           "</div></section>";
       });
-    } else if (sp.kind === "lead") {
-      var A = C[sp.area], other = sp.area === "literacy" ? "numeracy" : "literacy";
-      h = subjectHero(sp, [["#teach", "How " + sp.name + " teaches it"], ["#routines", "Routines"], ["#posters", "Posters"], ["#/" + sp.area, A.name + " information"]]);
-      h += '<section class="section" id="teach"><div class="wrap"><h2>How ' + esc(sp.name) + " teaches " + esc(A.name.toLowerCase()) + "</h2>" +
-        '<p class="section-intro">' + md(A.leadWho) + " Each cell shows the target and the explicit teaching behind it. Click a cell for the full guide.</p>" +
-        linkGrid(A, C.stages, function (s, d) { return '<span class="lnk"><b>Target:</b> ' + md(A.targets[s.id][d.id]) + '</span><span class="strat"><b>' + esc(sp.name) + ":</b> " + md(A.method[s.id][d.id]) + "</span>"; },
-          function (s, d) { return targetHref(sp.area, s.id, d.id, "method"); }, sp.name + " method") +
-        '<p class="callout info" style="margin-top:14px">' + esc(C[other].name) + " in " + esc(sp.name) + " is not yet mapped. It is listed in the Framework’s questions for review.</p>" +
-        "</div></section>";
-    } else {
-      h = subjectHero(sp, [["#literacy", "Literacy, P–6"], ["#numeracy", "Numeracy, P–6"], ["#routines", "Routines"], ["#posters", "Posters"]]);
-      h += '<div class="wrap"><p class="callout info" style="margin-top:18px">Specialist teachers in the Junior School (for example Science or Health and PE) will find their strategies on their own subject page.</p></div>';
-      var p6 = C.stages.filter(function (s) { return s.id === "foundational" || s.id === "developing"; });
-      ["literacy", "numeracy"].forEach(function (a) {
-        var A = C[a];
-        h += '<section class="section" id="' + a + '"><div class="wrap"><h2>' + esc(A.name) + ", Prep to Year 6</h2>" +
-          '<p class="section-intro">The target for each stage and how the class teacher teaches it in ' + esc(A.lead) + " time. Click a cell for the full guide.</p>" +
-          linkGrid(A, p6, function (s, d) { return '<span class="lnk"><b>Target:</b> ' + md(A.targets[s.id][d.id]) + '</span><span class="strat"><b>Class teacher:</b> ' + md(A.method[s.id][d.id]) + "</span>"; },
-            function (s, d) { return targetHref(a, s.id, d.id, "method"); }, "Junior School › " + A.name) +
-          "</div></section>";
-      });
+    } else if (r.kind === "unmapped") {
+      h += '<section class="section" id="literacy"><div class="wrap"><h2>Your targets</h2><p class="callout warn">' + esc(r.short) + " strategies are not yet mapped. Until they are, use the targets for your stage and the shared routines. They are on the <a href=\"#/admin#roadmap\">development roadmap</a>.</p>";
+      ["literacy", "numeracy"].forEach(function (a) { h += '<h3 class="grid-title">' + esc(C[a].name) + "</h3>" + targetsGrid(C[a]); });
+      h += "</div></section>";
+    } else if (r.kind === "support") {
+      h += '<section class="section" id="method"><div class="wrap"><h2>Levels of support</h2>' + supportLevels() + '<p><a class="btn btn-outline" href="#/support#referral">Referral points →</a></p></div></section>';
+    } else if (r.kind === "leaders") {
+      h += '<section class="section" id="method"><div class="wrap"><h2>Roles and accountability</h2><div class="tbl-wrap"><table class="tbl"><tbody>' +
+        C.implementation.roles.map(function (x) { return "<tr><td><strong>" + esc(x.role) + "</strong></td><td>" + md(x.resp) + "</td></tr>"; }).join("") +
+        '</tbody></table></div><p class="small muted">Role titles are indicative and still to be reconciled with TGS position titles. See the <a href="#/admin#roadmap">development roadmap</a>.</p></div></section>';
     }
-    h += routinesSection(sp) + postersSection(sp);
-    page("subjects", sp.name, h);
+
+    h += '<section class="section" id="curriculum"><div class="wrap"><h2>Where it sits in your curriculum</h2><div class="card">';
+    if (r.curriculum) {
+      h += "<p>Every target is anchored in AC v9 content descriptions and, for Years 11–12, in the senior syllabus objectives.</p><div class=\"chips\">" + r.curriculum.map(function (c) { return '<a class="chip" href="' + c[0] + '">' + esc(c[1]) + " →</a>"; }).join("") + '<a class="chip" href="#/curriculum/targets">Progressions to targets →</a></div>';
+    } else if (r.acArea) {
+      h += "<p>Your literacy and numeracy strategies are grounded in your own subject’s achievement standards, not in English or Mathematics. Start from your own curriculum:</p><ul>" +
+        "<li>" + ext(B.links.acYear.replace("{area}", r.acArea).replace("/{year}", ""), "AC v9 " + r.short + " (ACARA)") + ": turn on <em>General capabilities</em> to see where Literacy and Numeracy are tagged in each content description.</li>" +
+        (subj ? '<li><a href="#/progressions?set=subjects&subject=' + subj.id + '&kind=literacy">' + esc(r.short) + "’s literacy evidence, year by year →</a> and <a href=\"#/progressions?set=subjects&subject=" + subj.id + '&kind=numeracy">numeracy evidence →</a> (from the alignment workbook)</li>' : "") +
+        '<li><a href="#/curriculum/learning-areas">What AC v9 says literacy and numeracy look like in each learning area →</a></li>' +
+        "<li>In Years 11–12, your senior syllabus is on the " + ext(B.links.qcaaSyllabuses, "QCAA syllabuses page") + ". Its assessment relies on the Extending targets.</li></ul>";
+    } else {
+      h += '<p>See <a href="#/curriculum">how the curriculum connects</a> and the <a href="#/support">Support</a> section.</p>';
+    }
+    h += "</div></div></section>";
+
+    h += '<section class="section" id="first-weeks"><div class="wrap"><div class="card"><h2>Your first four weeks</h2><ol class="steps">' + r.firstWeeks.map(function (f) { return "<li>" + md(f) + "</li>"; }).join("") + "</ol></div></div></section>";
+
+    if (sp) h += routinesSection(sp) + postersSection(sp);
+    page("roles", r.name, h);
     fitPosters();
     var jumps = main.querySelectorAll('.hero a[href^="#"]:not([href^="#/"])');
     for (var i = 0; i < jumps.length; i++) jumps[i].addEventListener("click", function (e) { e.preventDefault(); scrollToId(e.currentTarget.getAttribute("href").slice(1)); });
+  }
+
+  function renderCompare(q) {
+    var a = q.get("area") === "numeracy" ? "numeracy" : "literacy", A = C[a];
+    var sId = stage(q.get("stage")) ? q.get("stage") : "consolidating";
+    var dId = domain(A, q.get("domain")) ? q.get("domain") : A.domains[a === "literacy" ? 2 : 0].id;
+    var s = stage(sId), d = domain(A, dId);
+    var h = crumbs([["#/roles", "Your role"], ["", "Compare subjects"]]) +
+      '<section class="hero" style="margin-top:12px"><div class="wrap"><div class="kicker">Your role</div><h1>Compare subjects</h1><p class="lead">The same target looks different in every subject. Choose a target to see what the lead subject teaches and what each other subject does with it.</p></div></section>';
+    h += '<section class="section"><div class="wrap"><form class="card compare-pick" id="compare-pick"><label>Area<select name="area"><option value="literacy"' + (a === "literacy" ? " selected" : "") + '>Literacy</option><option value="numeracy"' + (a === "numeracy" ? " selected" : "") + ">Numeracy</option></select></label>" +
+      '<label>Stage<select name="stage">' + C.stages.map(function (x) { return '<option value="' + x.id + '"' + (x.id === sId ? " selected" : "") + ">" + esc(x.name + " (" + x.years + ")") + "</option>"; }).join("") + "</select></label>" +
+      '<label>Domain<select name="domain">' + A.domains.map(function (x) { return '<option value="' + x.id + '"' + (x.id === dId ? " selected" : "") + ">" + esc(x.name) + "</option>"; }).join("") + "</select></label></form>";
+    h += '<div class="card compare-target stage-border-' + sId + '"><span class="pill stage-' + sId + '">' + esc(s.name + " · " + s.years) + "</span> <strong>" + esc(A.name + " · " + d.name) + '</strong><p class="compare-t">By the end of Year ' + esc(s.targetYear) + ", a student can: " + md(A.targets[sId][dId]) + '</p><a href="' + targetHref(a, sId, dId) + '">Open the full guide →</a></div>';
+    h += '<div class="tbl-wrap"><table class="tbl compare"><thead><tr><th>Who</th><th>What they do</th></tr></thead><tbody>' +
+      '<tr class="lead-row"><td><span class="pill model-pill lead">Lead</span><br><a href="#/role/' + (a === "literacy" ? "english" : "mathematics") + '"><strong>' + esc(A.lead) + "</strong></a></td><td>" + md(A.method[sId][dId]) + "</td></tr>" +
+      C.subjects.map(function (x) {
+        var c = A.subjectCells[x.id][sId][dId];
+        return '<tr><td><span class="pill model-pill apply">Apply</span><br><a href="#/role/' + x.id + '"><strong>' + esc(x.name) + "</strong></a></td><td>" + md(c.s) + '<div class="small lnk' + (c.gap ? " gap" : "") + '" style="margin-top:6px"><b>Link to the achievement standard:</b> ' + md(c.l) + "</div></td></tr>";
+      }).join("") +
+      '<tr><td><span class="pill model-pill reinforce">Reinforce</span><br><strong>Everyone</strong></td><td>' + ((A.details[sId + "." + dId] || {}).routines || []).map(function (rid) { var R = C.routines[rid]; return R ? '<a class="chip sm" href="#/routine/' + rid + '">' + esc(R.t) + "</a>" : ""; }).join(" ") + "</td></tr>" +
+      "</tbody></table></div></div></section>";
+    h += '<section class="section"><div class="wrap"><h2>How the subjects differ</h2><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Subject</th><th>Texts students read and write</th><th>Words to teach</th><th>Maths students use</th></tr></thead><tbody>' +
+      B.roles.filter(function (r) { return r.texts; }).map(function (r) { return '<tr><td><a href="#/role/' + r.id + '"><strong>' + esc(r.short) + "</strong></a></td><td>" + md(r.texts) + "</td><td>" + md(r.words) + "</td><td>" + md(r.maths) + "</td></tr>"; }).join("") +
+      "</tbody></table></div></div></section>";
+    page("roles", "Compare subjects", h);
+    var f = document.getElementById("compare-pick");
+    f.addEventListener("change", function (e) {
+      var area = f.area.value, dom = e.target.name === "area" ? "" : f.domain.value;
+      location.hash = "#/roles/compare?area=" + area + "&stage=" + f.stage.value + (dom ? "&domain=" + dom : "");
+    });
+  }
+
+  /* ---------- curriculum links ---------- */
+  function renderCurriculum() {
+    var h = hero("Curriculum links", "How it connects", "Where the stage targets come from, and how they connect to the curriculum each teacher already plans from: the national progressions, AC v9 English and Mathematics, the other learning areas, and the senior syllabuses.", [["#/curriculum/targets", "Progressions to targets"], ["#/curriculum/senior", "Senior and the QCE"]]);
+    h += '<section class="section"><div class="wrap"><h2>From the progressions to the classroom</h2><ol class="chain">' + B.chain.map(function (c, i) { return '<li><span class="chain-n">' + (i + 1) + "</span><div><h3>" + esc(c.t) + "</h3><p>" + md(c.d) + "</p></div></li>"; }).join("") + "</ol></div></section>";
+    h += '<section class="section"><div class="wrap"><div class="card"><h2>How we chose 24 targets</h2><ul>' + B.howWeChose.map(function (x) { return "<li>" + md(x) + "</li>"; }).join("") + '</ul><p style="margin:0"><a class="btn btn-outline" href="#/curriculum/targets">See each target’s sub-elements, codes and reasons →</a></p></div></div></section>';
+    h += '<section class="section"><div class="wrap"><h2>Go deeper</h2><div class="grid-3">' + [
+      ["#/progressions", "The progressions", "Every literacy and numeracy sub-element, its levels, whether it is constrained, the AC v9 codes by year, and the official ACARA page."],
+      ["#/curriculum/targets", "Progressions to targets", "For each of the 24 targets: the sub-elements it draws on, the codes for its target year, and why it is the focus."],
+      ["#/curriculum/english", "AC v9 English", "How English content descriptions carry the explicit teaching of literacy, year by year."],
+      ["#/curriculum/mathematics", "AC v9 Mathematics", "How Mathematics content descriptions carry the explicit teaching of numeracy, year by year."],
+      ["#/curriculum/learning-areas", "Other learning areas", "What AC v9 says literacy and numeracy look like in Science, Humanities, Health and PE, Technologies, The Arts and Languages."],
+      ["#/curriculum/senior", "Senior syllabuses and the QCE", "The QCE literacy and numeracy requirement, and how the Extending targets connect to the senior English and Mathematics syllabuses."]
+    ].map(function (x) { return '<a class="card door" href="' + x[0] + '"><h3>' + esc(x[1]) + " →</h3><p>" + esc(x[2]) + "</p></a>"; }).join("") + "</div></div></section>";
+    h += '<section class="section"><div class="wrap"><div class="card"><h2>Official sources</h2><ul class="ext-list">' +
+      "<li>" + ext(B.links.gcLiteracy, "AC v9 Literacy general capability") + " and " + ext(B.links.gcNumeracy, "Numeracy general capability") + " (ACARA)</li>" +
+      "<li>" + ext(B.links.understandLiteracy, "Understand this general capability: Literacy") + " and " + ext(B.links.understandNumeracy, "Numeracy") + " (ACARA)</li>" +
+      "<li>" + ext(B.links.nlnlpV3, "National Literacy and Numeracy Learning Progressions, Version 3") + " (ACARA, archived Version 8.4 site)</li>" +
+      "<li>" + ext(B.links.qcaaAciq, "Australian Curriculum in Queensland, Version 9.0") + " (QCAA)</li>" +
+      "<li>" + ext(B.links.qcaaSyllabuses, "Senior syllabuses") + " and " + ext(B.links.qceEligibility, "QCE eligibility, including the literacy and numeracy requirement") + " (QCAA)</li></ul></div></div></section>";
+    page("curriculum", "Curriculum links", h);
+  }
+
+  function renderDerivation(q) {
+    var a = q.get("area") === "numeracy" ? "numeracy" : "literacy", A = C[a];
+    var h = hero("Curriculum links", "From the progressions to the targets", "For each target: the progression sub-elements it draws on, the AC v9 " + A.lead + " codes for its target year (from the alignment workbook), and why it is that stage’s focus. The reasons are a draft for the Heads of Department to review.", []);
+    h += '<section class="section"><div class="wrap"><div class="tabs">' + ["literacy", "numeracy"].map(function (k) { return '<a class="tab" aria-selected="' + (k === a) + '" href="#/curriculum/targets?area=' + k + '">' + C[k].name + "</a>"; }).join("") + "</div>";
+    C.stages.forEach(function (s) {
+      h += '<h2 class="stage-h stage-text-' + s.id + '" id="' + s.id + '">' + esc(s.name) + " · " + esc(s.long) + ' <span class="muted small">checked at the end of Year ' + esc(s.targetYear) + "</span></h2><div class=\"deriv-grid\">";
+      A.domains.forEach(function (d) {
+        var det = A.details[s.id + "." + d.id] || {}, key = a + "." + s.id + "." + d.id;
+        h += '<div class="card deriv stage-border-' + s.id + '" data-audit="' + esc("Progressions to targets › " + A.name + " › " + s.name + " › " + d.name) + '"><div class="deriv-dom">' + esc(d.name) + '</div><p class="deriv-target"><a href="' + targetHref(a, s.id, d.id) + '">' + md(A.targets[s.id][d.id]) + "</a></p>" +
+          '<table class="deriv-tbl"><thead><tr><th>Sub-element</th><th>Levels</th><th>Year ' + esc(s.targetYear) + " codes</th></tr></thead><tbody>" +
+          (det.subElements || []).map(function (sub) {
+            var r = wbRow(a, sub), code = r ? r.years[s.targetYear] : "";
+            return "<tr><td>" + ext(gcLink(a, sub), sub) + (r && r.constrained ? ' <span class="pill">constrained</span>' : "") + "</td><td>" + esc(r ? r.levels : "") + '</td><td class="codes' + (isNone(code) ? " none" : "") + '"><a href="#/progressions?set=' + a + "&sub=" + encodeURIComponent(sub) + "&year=" + s.targetYear + '">' + esc(code || "—") + "</a></td></tr>";
+          }).join("") + "</tbody></table>" +
+          '<p class="deriv-why"><b>Why this is the focus</b> ' + md(B.why[key] || "") + "</p></div>";
+      });
+      h += "</div>";
+    });
+    h += '<p class="grid-hint">Sub-element names link to the official ACARA page. Codes link to the full row in the progressions table. Year 10 is where the Australian Curriculum ends; Extending continues in the <a href="#/curriculum/senior">senior syllabuses</a>.</p></div></section>';
+    page("curriculum", "Progressions to targets", h);
+  }
+
+  function renderBridge(which, q) {
+    var X = B[which], a = which === "english" ? "literacy" : "numeracy", A = C[a], G = W.grids[a];
+    var y = YEARS.indexOf(q.get("year")) >= 0 ? q.get("year") : "7";
+    var st = C.stages.filter(function (s) { return STAGE_YEARS[s.id].indexOf(y) >= 0; })[0];
+    var name = which === "english" ? "English" : "Mathematics";
+    var h = hero("Curriculum links · Years P–10", "AC v9 " + name + " → " + A.name.toLowerCase(), X.intro, [["#/role/" + which, "The " + name + " teacher’s role"], ["#/curriculum/senior", "Years 11–12"]]);
+    h += '<section class="section"><div class="wrap"><div class="grid-2"><div class="card"><h2>What ' + name + ' owns</h2><ul>' + X.owns.map(function (o) { return "<li>" + md(o) + "</li>"; }).join("") + "</ul></div>" +
+      '<div class="card"><h2>Official links</h2><ul class="ext-list"><li>' + ext(acYearLink(X.acArea, y), "AC v9 " + name + ", " + yearLabel(y)) + "</li><li>" + ext(a === "literacy" ? B.links.gcLiteracy : B.links.gcNumeracy, "AC v9 " + A.name + " general capability") + "</li><li>" + ext(a === "literacy" ? B.links.understandLiteracy : B.links.understandNumeracy, "How " + A.name.toLowerCase() + " is developed in each learning area") + "</li><li>" + ext(B.links.qcaaAciq, "QCAA: Australian Curriculum in Queensland") + "</li></ul>" +
+      '<p class="small muted" style="margin:0">On the ACARA site, turn on <em>General capabilities</em> to see the ' + A.name + " tags on each content description.</p></div></div></div></section>";
+    h += '<section class="section" id="by-year"><div class="wrap"><h2>' + esc(yearLabel(y)) + ": where each " + A.name.toLowerCase() + " sub-element is taught in " + name + "</h2>" +
+      '<div class="tabs year-tabs">' + YEARS.map(function (x) { return '<a class="tab" aria-selected="' + (x === y) + '" href="#/curriculum/' + which + "?year=" + x + '#by-year">' + yearLabel(x) + "</a>"; }).join("") + "</div>" +
+      (st ? '<p class="section-intro"><span class="pill stage-' + st.id + '">' + esc(st.name) + "</span> " + (st.targetYear === y ? "This is the year the " + st.name + " targets are checked." : st.name + " targets are checked at the end of Year " + esc(st.targetYear) + ".") + " Codes come from the alignment workbook; open the ACARA year page to read each one.</p>" : "");
+    h += '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Element</th><th>Sub-element</th><th>AC v9 ' + name + " codes</th><th>Our target</th></tr></thead><tbody>";
+    G.rows.forEach(function (r) {
+      var code = r.years[y];
+      var dom = A.domains.filter(function (d) { return st && ((A.details[st.id + "." + d.id] || {}).subElements || []).indexOf(r.sub) >= 0; });
+      h += "<tr><td class=\"small muted\">" + esc(r.element) + "</td><td>" + ext(gcLink(a, r.sub), r.sub) + (r.constrained ? ' <span class="pill">constrained</span>' : "") + '</td><td class="codes' + (isNone(code) ? " none" : "") + '">' + esc(code || "") + "</td><td>" +
+        dom.map(function (d) { return '<a href="' + targetHref(a, st.id, d.id) + '">' + esc(st.name + " " + d.name) + "</a>"; }).join("<br>") + "</td></tr>";
+    });
+    h += '</tbody></table></div><p class="grid-hint">A dash range (AC9E4LA03-09) means every code in that range. “Untagged” or “concluded” means the workbook found no code for that year. See the <a href="#/progressions?set=' + a + '">full progressions table</a> for notes on low-confidence cells.</p></div></section>';
+    page("curriculum", "AC v9 " + name, h);
+  }
+
+  function renderSenior() {
+    var S = B.senior, T = ["literacy", "numeracy"];
+    var h = hero("Curriculum links · Years 11–12", "Senior syllabuses and the QCE", "In Years 11–12 the Extending targets continue through the QCAA senior syllabuses. Senior English and Mathematics are also how students meet the **QCE literacy and numeracy requirement**.", [["#qce", "The QCE requirement"], ["#map", "Targets to objectives"], ["#subjects", "The syllabuses"]]);
+    h += '<section class="section" id="qce"><div class="wrap"><div class="card qce-card"><h2>The QCE literacy and numeracy requirement</h2><p>' + md(S.qce.standard) + "</p><p>" + md(S.qce.how) + "</p><p>" + md(S.qce.other) + " " + ext(B.links.qcaaShortLiteracy, "Literacy Short Course") + " · " + ext(B.links.qcaaShortNumeracy, "Numeracy Short Course") + '</p><p class="callout info">' + md(S.qce.meaning) + '</p><p class="small" style="margin:0">Source: ' + ext(B.links.qceEligibility, "QCE and QCIA handbook, 2.1 Eligibility for a QCE") + " (QCAA).</p></div></div></section>";
+    h += '<section class="section" id="map"><div class="wrap"><h2>Extending targets → syllabus objectives</h2><p class="section-intro">Which numbered syllabus objectives each Extending target supports, in the senior subjects TGS offers. Hover or tap a number to read the objective. This mapping is a draft for the Heads of Department to review.</p>';
+    T.forEach(function (a) {
+      var A = C[a], subs = S.subjects.filter(function (x) { return x.area === a; });
+      h += '<h3 class="grid-title">' + esc(A.name) + '</h3><div class="tbl-wrap"><table class="tbl senior-map"><thead><tr><th>Extending target</th>' + subs.map(function (x) { return "<th>" + esc(x.name) + '<span class="small muted">' + esc(x.type) + "</span></th>"; }).join("") + "</tr></thead><tbody>";
+      A.domains.forEach(function (d) {
+        h += '<tr><td><a href="' + targetHref(a, "extending", d.id) + '"><strong>' + esc(d.name) + "</strong></a><br>" + md(A.targets.extending[d.id]) + "</td>" + subs.map(function (x) {
+          return "<td>" + (x.targets[d.id] || []).map(function (n) { return '<span class="obj-n" tabindex="0" title="' + esc(n + ". " + x.objectives[n - 1]) + '">' + n + "</span>"; }).join(" ") + "</td>";
+        }).join("") + "</tr>";
+      });
+      h += "</tbody></table></div>";
+    });
+    h += '<p class="callout info">' + md(S.crossover) + "</p></div></section>";
+    h += '<section class="section" id="subjects"><div class="wrap"><h2>The syllabuses TGS offers</h2><div class="grid-2">' + S.subjects.map(function (x) {
+      return '<div class="card syllabus" id="syl-' + x.id + '"><div class="syl-head"><h3>' + esc(x.name) + '</h3><span class="pill">' + esc(x.type) + '</span></div><p class="small muted">' + esc(x.version) + " · counts towards the QCE " + (x.area === "literacy" ? "literacy" : "numeracy") + " requirement</p>" +
+        '<p class="small">' + ext(x.page, "Syllabus page") + " · " + ext(x.pdf, "Syllabus PDF") + "</p>" +
+        "<details><summary>Syllabus objectives (" + x.objectives.length + ")</summary><ol class=\"objectives\">" + x.objectives.map(function (o) { return "<li>" + esc(o) + "</li>"; }).join("") + "</ol></details>" +
+        "<details><summary>Units and assessment</summary><p class=\"small\"><strong>Units:</strong> " + x.units.map(function (u, i) { return "Unit " + (i + 1) + ": " + esc(u); }).join(" · ") + "</p><ul class=\"small\">" + x.assessment.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul></details></div>";
+    }).join("") + '</div><p class="small muted">Objectives and units are quoted from the QCAA 2025 syllabuses, © State of Queensland (QCAA) 2026, used under CC BY 4.0. General Mathematics is not offered at TGS.</p></div></section>';
+    h += '<section class="section"><div class="wrap"><div class="card"><h2>Other senior subjects</h2><p style="margin:0">Every senior syllabus states that literacy and numeracy are developed through its learning. Senior teachers of other subjects <strong>apply</strong> the Extending targets: the analytical writing, critical reading, sustained argument and statistical reasoning their assessment depends on. See <a href="#/roles">Your role</a>.</p></div></div></section>';
+    page("curriculum", "Senior syllabuses and the QCE", h);
+  }
+
+  function renderLearningAreas() {
+    var h = hero("Curriculum links", "Literacy and numeracy in each learning area", "What AC v9 says literacy and numeracy look like in each learning area, in summary. Each subject’s own achievement standard is where its strategies come from.", []);
+    h += '<section class="section"><div class="wrap"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Learning area</th><th>Literacy</th><th>Numeracy</th></tr></thead><tbody>' +
+      B.learningAreas.map(function (l) { return "<tr><td><strong>" + esc(l.name) + "</strong></td><td>" + md(l.lit) + "</td><td>" + md(l.num) + "</td></tr>"; }).join("") +
+      '</tbody></table></div><p class="small">Summarised from ACARA: ' + ext(B.links.understandLiteracy, "Understand this general capability: Literacy") + " and " + ext(B.links.understandNumeracy, "Numeracy") + '. For each subject’s strategies, go to <a href="#/roles">Your role</a>.</p></div></section>';
+    page("curriculum", "Other learning areas", h);
+  }
+
+  /* ---------- support ---------- */
+  function supportLevels() {
+    return '<div class="grid-3 support-levels">' + B.support.levels.map(function (l, i) {
+      return '<div class="card level level-' + l.id + '"><span class="level-n">' + (i + 1) + "</span><h3>" + esc(l.name) + '</h3><p class="small muted">' + esc(l.who) + "</p><p>" + md(l.d) + "</p></div>";
+    }).join("") + "</div>";
+  }
+  function renderSupport() {
+    var I = C.implementation;
+    var h = hero("Support", "Support for students who need more", "Three levels of support, the points where students are referred, and how EAL/D students fit.", [["#referral", "Referral points"], ["/#/role/learning-support".slice(1), "Learning Enhancement role"]]);
+    h += '<section class="section" id="levels"><div class="wrap"><h2>Levels of support</h2>' + supportLevels() + '<p class="small muted">' + md(B.support.vocabNote) + "</p></div></section>";
+    h += '<section class="section" id="referral"><div class="wrap"><h2>Referral points</h2><p class="section-intro">Points where students not yet secure in a constrained skill are referred for <strong>targeted support</strong>. They are built into the target guides.</p>' +
+      ["literacy", "numeracy"].map(function (a) {
+        var pts = I.tier2.filter(function (t) { return t.area === a; });
+        var proposed = pts.some(function (t) { return t.proposed; });
+        return "<h3 style=\"margin-top:18px\">" + esc(C[a].name) + (proposed ? ' <span class="pill warn">Proposed</span>' : "") + "</h3>" +
+          (proposed ? '<p class="small muted">Each sits where the progressions show a constrained numeracy skill concluding. Thresholds to be agreed with the Mathematics Head of Department and the Learning Enhancement team.</p>' : "") +
+          '<div class="tier-list">' + pts.map(function (t) { return '<a class="card tier' + (t.proposed ? " proposed" : "") + '" href="' + t.link + '"><b>' + esc(t.when) + "</b><span>" + md(t.what) + "</span></a>"; }).join("") + "</div>";
+      }).join("") + "</div></section>";
+    h += '<section class="section" id="process"><div class="wrap"><div class="card"><h2>Process</h2><p>' + md(B.support.process) + '</p><p style="margin:0">Progress is tracked with the <a href="#/framework#measuring">data tracking map</a>.</p></div></div></section>';
+    h += '<section class="section" id="eald"><div class="wrap"><div class="card"><h2>EAL/D students</h2><p style="margin:0">' + md(B.support.eald) + "</p></div></div></section>";
+    page("support", "Support", h);
+  }
+
+  /* ---------- glossary ---------- */
+  function renderGlossary() {
+    var h = hero("Glossary", "Glossary", "Each term on this site has one meaning. Where education uses the same word for different things, the difference is explained here.", []);
+    h += '<section class="section"><div class="wrap"><dl class="glossary">' + B.glossary.slice().sort(function (x, y) { return x.t.localeCompare(y.t); }).map(function (g) {
+      return '<div class="gl-item" id="' + g.t.toLowerCase().replace(/[^a-z0-9]+/g, "-") + '"><dt>' + esc(g.t) + "</dt><dd>" + md(g.d) + (g.see ? ' <a href="' + g.see + '">More →</a>' : "") + "</dd></div>";
+    }).join("") + "</dl></div></section>";
+    page("admin", "Glossary", h);
+  }
+
+  /* ---------- admin ---------- */
+  function sitemapList() {
+    var groups = [
+      ["Home", [["#/", "Home"], ["#/glossary", "Glossary"]]],
+      ["The Framework", [["#/framework", "The Framework"], ["#/literacy", "Literacy"], ["#/numeracy", "Numeracy"]].concat((subnavItems("framework") || []).filter(function (i) { return i.h && i.h.indexOf("#/framework#") === 0; }).map(function (i) { return [i.h, "The Framework › " + i.t]; }))],
+      ["Your role", [["#/roles", "All roles"], ["#/roles/compare", "Compare subjects"]].concat(B.roles.map(function (r) { return ["#/role/" + r.id, r.name]; }))],
+      ["Curriculum links", (subnavItems("curriculum") || []).filter(function (i) { return i.h; }).map(function (i) { return [i.h, i.t]; })],
+      ["Toolkit", [["#/toolkit", "Toolkit"], ["#/posters?set=classroom", "Classroom posters"], ["#/posters?set=subject", "Subject examples"], ["#/posters?set=staff", "Staff guides"]]],
+      ["Target guides (24)", staffList().map(function (x) { return [targetHref(x.A.id, x.s.id, x.d.id), x.A.name + " · " + x.s.name + " · " + x.d.name]; })],
+      ["Shared routines (" + Object.keys(C.routines).length + ")", Object.keys(C.routines).map(function (id) { return ["#/routine/" + id, C.routines[id].t]; })],
+      ["Teaching moves", C.moves.map(function (m) { return ["#/move/" + m.id, m.name]; })],
+      ["Support", (subnavItems("support") || []).filter(function (i) { return i.h; }).map(function (i) { return [i.h, i.t]; })],
+      ["Admin", (subnavItems("admin") || []).filter(function (i) { return i.h; }).map(function (i) { return [i.h, i.t]; })]
+    ];
+    return groups;
+  }
+  function renderAdmin() {
+    var I = C.implementation;
+    var h = hero("Admin", "Admin", "For the Framework team: the site map, the development roadmap from the planning documents, decisions, open questions and review notes. This area is not private: the site is public, so nothing confidential belongs here.", []);
+    var groups = sitemapList(), total = groups.reduce(function (n, g) { return n + g[1].length; }, 0);
+    h += '<section class="section" id="sitemap"><div class="wrap"><h2>Site map</h2><p class="section-intro">Every page on the site (' + total + " links), generated from the site’s own navigation so it is always complete.</p><div class=\"sitemap-cols\">" +
+      groups.map(function (g) { return '<div class="sm-group"><h3>' + esc(g[0]) + "</h3><ul>" + g[1].map(function (l) { return '<li><a href="' + l[0] + '">' + esc(l[1]) + "</a></li>"; }).join("") + "</ul></div>"; }).join("") + "</div></div></section>";
+    var all = [], counts = {};
+    B.roadmap.forEach(function (p) { p.items.forEach(function (i) { all.push(i); counts[i.status] = (counts[i.status] || 0) + 1; }); });
+    h += '<section class="section" id="roadmap"><div class="wrap"><h2>Development roadmap</h2><p class="section-intro">The Next Steps and Items to address from the Framework planning documents, with status and owner. ' +
+      Object.keys(counts).map(function (k) { return '<span class="pill ' + statusClass(k) + '">' + esc(k) + " " + counts[k] + "</span>"; }).join(" ") + "</p>" +
+      B.roadmap.map(function (p) {
+        return '<div class="card roadmap-phase"><h3>' + esc(p.phase) + '</h3><ul class="next-list">' + p.items.map(function (n) {
+          return '<li><span class="pill ' + statusClass(n.status) + '">' + esc(n.status) + "</span><div><strong>" + esc(n.t) + '</strong><div class="small muted">' + md(n.d) + ' <span class="owner">Owner: ' + esc(n.owner) + "</span></div></div></li>";
+        }).join("") + "</ul></div>";
+      }).join("") + '<p class="small muted">Edit the roadmap in <code>data/bridge.js</code> under <code>roadmap</code>.</p></div></section>';
+    h += '<section class="section" id="decisions"><div class="wrap"><h2>Decisions</h2><div class="tbl-wrap"><table class="tbl"><tbody>' + B.decisions.map(function (d) { return '<tr><td style="white-space:nowrap">' + esc(d.date) + "</td><td>" + md(d.d) + "</td></tr>"; }).join("") + "</tbody></table></div></div></section>";
+    h += '<section class="section" id="questions"><div class="wrap"><div class="card"><h2>Questions for review</h2><ol>' + I.questions.map(function (x) { return "<li>" + md(x) + "</li>"; }).join("") + "</ol></div></div></section>";
+    h += '<section class="section" id="review"><div class="wrap"><div class="card"><h2>Review notes</h2><p>Notes made in <strong>Audit mode</strong> and saved to GitHub are listed here. To add notes, click <strong>Audit mode</strong> at the bottom of any page.</p><div id="audit-files" class="small muted">Loading saved notes…</div></div></div></section>';
+    h += '<section class="section" id="sources"><div class="wrap"><div class="card"><h2>Sources and data</h2><ul>' +
+      "<li><strong>Framework documents:</strong> " + C.overview.documents.map(function (d) { return esc(d.name); }).join(", ") + ".</li>" +
+      "<li><strong>Curriculum codes:</strong> generated from the progressions alignment workbook on " + esc(W.generated) + " (<code>data/workbook.js</code>).</li>" +
+      "<li><strong>Words on the site:</strong> <code>data/content.js</code> (targets, methods, strategies, routines) and <code>data/bridge.js</code> (curriculum links, roles, support, glossary, roadmap).</li>" +
+      "<li><strong>Official sources:</strong> " + ext(B.links.gcLiteracy, "ACARA AC v9") + ", " + ext(B.links.qcaaSyllabuses, "QCAA senior syllabuses") + ", " + ext(B.links.qceEligibility, "QCE eligibility") + ". Checked December 2026.</li></ul></div></div></section>";
+    page("admin", "Admin", h);
+    loadAuditFiles();
+  }
+  function statusClass(s) { return s === "Done" || s === "Drafted" ? "ok" : s === "Next" ? "next" : ""; }
+  function loadAuditFiles() {
+    var box = document.getElementById("audit-files");
+    if (!box || !window.fetch) return;
+    fetch("https://api.github.com/repos/ThomasSchmierer/Literacy_Numeracy/contents/audit?ref=main", { headers: { Accept: "application/vnd.github+json" } })
+      .then(function (r) { return r.status === 404 ? [] : r.json(); })
+      .then(function (list) {
+        var files = (Array.isArray(list) ? list : []).filter(function (f) { return /\.md$/.test(f.name); });
+        box.innerHTML = files.length ? "<ul>" + files.map(function (f) { return "<li>" + ext(f.html_url, f.name.replace(/\.md$/, "")) + "</li>"; }).join("") + "</ul>" : "No notes have been saved to GitHub yet.";
+      }, function () { box.textContent = "Couldn’t reach GitHub to list saved notes."; });
   }
 
   /* ---------- target page ---------- */
@@ -581,7 +749,7 @@
       '<span class="label">Strategy for ' + esc(subj.name) + " teachers</span>" +
       '<p class="strat">' + md(c.s) + "</p>" +
       (subj.note ? '<p class="small muted" style="margin:0">' + md(subj.note) + "</p>" : "") +
-      '<p class="small" style="margin:8px 0 0"><a class="btn btn-outline" href="#/subject/' + subj.id + "#" + A.id + '">All of ' + esc(subj.name) + "’s " + esc(A.name.toLowerCase()) + ' strategies →</a> <a href="#/progressions?set=subjects&subject=' + subj.id + "&kind=" + A.id + '">' + esc(subj.name) + "’s year-by-year evidence →</a></p>";
+      '<p class="small" style="margin:8px 0 0"><a class="btn btn-outline" href="#/role/' + subj.id + "#" + A.id + '">All of ' + esc(subj.name) + "’s " + esc(A.name.toLowerCase()) + ' strategies →</a> <a href="#/progressions?set=subjects&subject=' + subj.id + "&kind=" + A.id + '">' + esc(subj.name) + "’s year-by-year evidence →</a></p>";
   }
 
   function miniNav(A, sId, dId) {
@@ -611,8 +779,7 @@
     var tab = q.get("tab");
     var subj = subject(tab) || C.subjects[0];
 
-    var h = '<div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="#/' + areaId + '">' + esc(A.name) + "</a> › " +
-      '<a href="#/' + areaId + '?view=targets">' + esc(s.name) + " (" + esc(s.years) + ")</a> › " + esc(d.name) + "</nav></div>";
+    var h = crumbs([["#/toolkit", "Toolkit"], ["#/toolkit?guides=" + areaId + "#guides", "Target guides"], ["#/" + areaId + "#grid", A.name + " · " + s.name + " (" + s.years + ")"], ["", d.name]]);
 
     h += '<section class="target-hero stage-' + sId + '" style="margin-top:12px"><div class="wrap">' +
       '<div class="kicker">' + esc(A.name) + " · " + esc(d.name) + " · " + esc(s.name) + " stage</div>" +
@@ -680,7 +847,7 @@
     // side column
     h += '<aside class="target-side"><div class="card"><h3>Move around</h3>' + miniNav(A, sId, dId) + "</div>";
     h += '<div class="card"><h3>How we track it</h3><p class="small" style="margin:0">' + md(A.measure[sId]) + "</p>" +
-      (det.tier ? '<p class="callout" style="margin:12px 0 0">' + md(det.tier) + "</p>" : "") +
+      (det.tier ? '<p class="callout" style="margin:12px 0 0"><strong>Referral point.</strong> ' + md(det.tier) + ' <a href="#/support">Levels of support →</a></p>' : "") +
       (det.note ? '<p class="callout info" style="margin:12px 0 0">' + md(det.note) + "</p>" : "") + "</div>";
 
     if (det.subElements) {
@@ -690,14 +857,16 @@
         var r = wbRow(areaId, sub);
         var code = r ? r.years[y] : "";
         h += "<li><a href=\"#/progressions?set=" + areaId + "&sub=" + encodeURIComponent(sub) + "&year=" + y + "\"><strong>" + esc(sub) + "</strong></a>" +
-          (r && r.constrained ? ' <span class="pill">constrained</span>' : "") +
+          (r && r.constrained ? ' <span class="pill">constrained</span>' : "") + " " + ext(gcLink(areaId, sub), "ACARA") +
           '<span class="codes' + (isNone(code) ? " none" : "") + '">' + esc(code || "not in workbook") + "</span></li>";
       });
-      h += "</ul>" + (sId === "extending" ? '<p class="small muted" style="margin:8px 0 0">Year 10 is where the Australian Curriculum ends. Years 11–12 continue through QCE syllabuses, not yet mapped.</p>' : "") + "</div>";
+      h += "</ul>" + (B.why[areaId + "." + sId + "." + dId] ? '<p class="small" style="margin:10px 0 0"><strong>Why this is the focus.</strong> ' + md(B.why[areaId + "." + sId + "." + dId]) + "</p>" : "") +
+        '<p class="small" style="margin:8px 0 0"><a href="#/curriculum/targets?area=' + areaId + "#" + sId + '">How all the targets were chosen →</a></p>' +
+        (sId === "extending" ? '<p class="small muted" style="margin:8px 0 0">Year 10 is where the Australian Curriculum ends. In Years 11–12 this target continues through the <a href="#/curriculum/senior">senior English and Mathematics syllabuses</a>.</p>' : "") + "</div>";
     }
     h += "</aside></div></div>";
 
-    page(areaId, s.name + " " + d.name, h);
+    page("toolkit", s.name + " " + d.name, h);
 
     var buttons = main.querySelectorAll("[data-subj]");
     for (var i = 0; i < buttons.length; i++) {
@@ -755,8 +924,8 @@
     var hlSub = q.get("sub"), hlYear = q.get("year");
     var P = C.progressions;
 
-    var h = '<section class="hero"><div class="wrap"><div class="kicker">ACARA v9.0 general capabilities · Foundation–Year 10</div><h1>Progressions</h1>' +
-      '<p class="lead">' + md(P.what) + "</p></div></section>";
+    var h = '<section class="hero"><div class="wrap"><div class="kicker">Curriculum links · ACARA v9.0 general capabilities · Foundation–Year 10</div><h1>The literacy and numeracy progressions</h1>' +
+      '<p class="lead">' + md(P.what) + '</p><div class="actions"><a class="btn btn-light" href="#/curriculum/targets">How the targets came from them</a><a class="btn btn-ghost" href="' + esc(B.links.gcLiteracy) + '" target="_blank" rel="noopener">ACARA: Literacy ↗</a><a class="btn btn-ghost" href="' + esc(B.links.gcNumeracy) + '" target="_blank" rel="noopener">ACARA: Numeracy ↗</a></div></div></section>';
 
     h += '<section class="section"><div class="wrap"><div class="grid-3">' +
       '<div class="card"><h3>Progressions are not the curriculum</h3><p class="small" style="margin:0">' + md(P.notCurriculum) + "</p></div>" +
@@ -783,7 +952,7 @@
       G.rows.forEach(function (r, idx) {
         if (r.element !== lastEl) { h += '<tr class="el-row"><td class="sub-col">' + esc(r.element) + '</td><td colspan="' + (ncols - 1) + '"></td></tr>'; lastEl = r.element; }
         var isHl = hlSub && r.sub.toLowerCase() === hlSub.toLowerCase();
-        h += '<tr class="' + (r.notes ? "flagged " : "") + (isHl ? "hl" : "") + '"' + (isHl ? ' id="hl-row"' : "") + '><td class="sub-col"><b>' + esc(r.sub) + "</b>" +
+        h += '<tr class="' + (r.notes ? "flagged " : "") + (isHl ? "hl" : "") + '"' + (isHl ? ' id="hl-row"' : "") + '><td class="sub-col"><b>' + esc(r.sub) + "</b> " + ext(gcLink(set, r.sub), "levels") +
           '<span class="muted">Levels ' + esc(r.levels) + "</span> " + (r.constrained ? '<span class="pill">constrained</span>' : "") +
           (r.notes ? '<br><button class="note-btn" data-note="n' + idx + '" aria-expanded="false">Note</button>' : "") + "</td>";
         years.forEach(function (y) {
@@ -829,7 +998,7 @@
       "</div></details>";
     h += "</div></section>";
 
-    page("framework", "Progressions", h);
+    page("curriculum", "Progressions", h);
 
     var sel = document.getElementById("subj-sel");
     if (sel) sel.addEventListener("change", function () { location.hash = "#/progressions?set=subjects&subject=" + sel.value + "&kind=" + (q.get("kind") || "literacy"); });
@@ -875,17 +1044,22 @@
     return stages.map(function (sid) { var s = stage(sid); return '<span class="pill stage-' + sid + '">' + esc(s.name) + "</span>"; }).join(" ");
   }
 
-  /* ---------- resources: shared tools for every subject ---------- */
-  function renderResources(q) {
+  /* ---------- toolkit: guides, routines, moves and posters for every classroom ---------- */
+  function renderToolkit(q) {
     var area = q.get("area") || "all";
     var byArea = q.get("by") === "numeracy" ? "numeracy" : "literacy";
-    var h = '<section class="hero"><div class="wrap"><div class="kicker">Resources</div><h1>Shared resources</h1>' +
-      '<p class="lead">The routines, teaching moves and posters every subject uses, so students meet the same practices and the same words in every room.</p>' +
-      '<div class="actions"><a class="btn btn-light" href="#/resources#routines">Shared routines</a><a class="btn btn-ghost" href="#/resources#by-target">Routines by target</a><a class="btn btn-ghost" href="#/resources#moves">Teaching moves</a><a class="btn btn-ghost" href="#/resources#posters">Posters</a></div></div></section>';
+    var gArea = q.get("guides") === "numeracy" ? "numeracy" : "literacy";
+    var h = '<section class="hero"><div class="wrap"><div class="kicker">Toolkit</div><h1>Toolkit</h1>' +
+      '<p class="lead">Everything for the classroom: a guide for each of the 24 targets, the shared routines, the teaching moves and the posters. Every subject uses them, so students meet the same practices and the same words in every room.</p>' +
+      '<div class="actions"><a class="btn btn-light" href="#/toolkit#guides">Target guides</a><a class="btn btn-ghost" href="#/toolkit#routines">Shared routines</a><a class="btn btn-ghost" href="#/toolkit#moves">Teaching moves</a><a class="btn btn-ghost" href="#/toolkit#posters">Posters</a></div></div></section>';
+
+    h += '<section class="section" id="guides"><div class="wrap"><h2>Target guides</h2><p class="section-intro">One guide for each target: what it looks like, the routines, classroom ideas, how the lead subject teaches it, what every other subject does, and its curriculum anchors. <strong>Click a target</strong> to open its guide.</p><div class="tabs">' +
+      ["literacy", "numeracy"].map(function (k) { return '<a class="tab" aria-selected="' + (k === gArea) + '" href="#/toolkit?guides=' + k + '#guides">' + C[k].name + "</a>"; }).join("") + "</div>" +
+      targetsGrid(C[gArea]) + "</div></section>";
 
     h += '<section class="section" id="routines"><div class="wrap"><h2>Shared routines</h2><p class="section-intro">The same routine, the same words, in every room. Each routine links to the targets it supports.</p><div class="tabs">' +
       [["all", "All"], ["literacy", "Literacy"], ["numeracy", "Numeracy"]].map(function (a) {
-        return '<a class="tab" aria-selected="' + (a[0] === area) + '" href="#/resources?area=' + a[0] + '#routines">' + a[1] + "</a>";
+        return '<a class="tab" aria-selected="' + (a[0] === area) + '" href="#/toolkit?area=' + a[0] + '#routines">' + a[1] + "</a>";
       }).join("") + '</div><div class="grid-3">' +
       Object.keys(C.routines).filter(function (id) { return area === "all" || C.routines[id].area === area; }).map(routineCard).join("") +
       "</div></div></section>";
@@ -893,7 +1067,7 @@
     h += '<section class="section" id="by-target"><div class="wrap"><h2>Routines by target</h2>' +
       '<p class="section-intro">Find your stage and domain to see which routines put that target into practice. Click a routine for how it works, or open the guide for the whole target.</p><div class="tabs">' +
       ["literacy", "numeracy"].map(function (k) {
-        return '<a class="tab" aria-selected="' + (k === byArea) + '" href="#/resources?area=' + area + "&by=" + k + '#by-target">' + C[k].name + "</a>";
+        return '<a class="tab" aria-selected="' + (k === byArea) + '" href="#/toolkit?area=' + area + "&by=" + k + '#by-target">' + C[k].name + "</a>";
       }).join("") + "</div>" + routineGrid(C[byArea]) + "</div></section>";
 
     h += '<section class="section" id="moves"><div class="wrap"><h2>Teaching moves</h2>' +
@@ -908,7 +1082,7 @@
       '<a class="card poster-promo" href="#/posters?set=staff"><div class="promo-thumbs">' + [["literacy", "consolidating", "writing"], ["numeracy", "developing", "mg"], ["literacy", "foundational", "reading"]].map(function (x) { return frame(staffPoster(C[x[0]], stage(x[1]), domain(C[x[0]], x[2])), "thumb"); }).join("") + "</div><h3>Staff guides</h3><p>" + staffList().length + " targets, one page each: what it looks like, the routines, the ideas and what every subject does.</p></a>" +
       "</div></div></section>";
 
-    page("resources", "Resources", h);
+    page("toolkit", "Toolkit", h);
     fitPosters();
   }
 
@@ -916,7 +1090,7 @@
     var R = C.routines[id];
     if (!R) return renderNotFound();
     var uses = routineUses(id);
-    var h = '<div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="#/resources">Resources</a> › <a href="#/resources?area=' + R.area + '#routines">Shared routines</a> › ' + esc(R.t) + "</nav></div>";
+    var h = '<div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="#/toolkit">Toolkit</a> › <a href="#/toolkit?area=' + R.area + '#routines">Shared routines</a> › ' + esc(R.t) + "</nav></div>";
     h += '<section class="hero" style="margin-top:12px"><div class="wrap"><div class="kicker">' + esc(C[R.area].name) + " routine · " + esc(R.who) + "</div><h1>" + esc(R.t) + '</h1><p class="lead">' + md(R.what) + "</p>" +
       '<div style="margin-top:10px">' + stagePills(R.stages) + (R.status ? ' <span class="pill warn">' + esc(R.status) + "</span>" : "") + "</div>" +
       '<div class="hero-moves"><span>Teaching moves:</span>' + moveBadges(C.routineMoves[id], true, true) + "</div></div></section>";
@@ -939,7 +1113,7 @@
       }).join("") + "</ul>" : '<p class="small muted">Used across subjects; not tied to a single target.</p>') +
       "</div>";
     h += "</aside></div></div>";
-    page("resources", R.t, h);
+    page("toolkit", R.t, h);
     fitPosters();
     setTimeout(fitPosters, 50);
   }
@@ -992,7 +1166,7 @@
   function renderMove(id) {
     var m = moveById(id);
     if (!m) return renderNotFound();
-    var h = '<div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="#/resources">Resources</a> › <a href="#/resources#moves">Teaching moves</a> › ' + esc(m.name) + "</nav></div>";
+    var h = '<div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="#/toolkit">Toolkit</a> › <a href="#/toolkit#moves">Teaching moves</a> › ' + esc(m.name) + "</nav></div>";
     h += '<section class="hero" style="margin-top:12px"><div class="wrap"><div class="kicker">Teaching move</div><h1 class="move-h1">' + moveIcon(id, 40) + esc(m.name) + '</h1><p class="lead"><strong>' + esc(m.short) + ".</strong> " + md(m.def) + "</p>" +
       '<div class="move-switch">' + moveBadges(C.moves.map(function (x) { return x.id; }), true, true) + "</div></div></section>";
     var routines = Object.keys(C.routines).filter(function (r) { return (C.routineMoves[r] || []).indexOf(id) >= 0; });
@@ -1013,7 +1187,7 @@
       found.map(function (f) {
         return '<tr><td style="white-space:nowrap"><span class="pill stage-' + f.s.id + '">' + esc(f.s.name) + '</span><br><a href="' + targetHref(f.a, f.s.id, f.d.id) + '">' + esc(C[f.a].name + " · " + f.d.name) + "</a></td><td><strong>" + md(f.i.t) + "</strong> " + moveBadges(ideaMoves(f.i.t)) + '<div class="small muted">' + md(f.i.d) + "</div></td></tr>";
       }).join("") + "</tbody></table></div></div></section>";
-    page("resources", m.name, h);
+    page("toolkit", m.name, h);
   }
   function icon(name, size) {
     return '<svg viewBox="0 0 24 24" width="' + size + '" height="' + size + '" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || ICONS.lines) + "</svg>";
@@ -1105,8 +1279,8 @@
 
   function renderPosterGallery(q) {
     var set = q.get("set") === "staff" ? "staff" : q.get("set") === "subject" ? "subject" : "classroom";
-    var h = '<div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="#/resources">Resources</a> › Posters</nav></div>' +
-      '<section class="hero" style="margin-top:12px"><div class="wrap"><div class="kicker">Resources</div><h1>Posters</h1>' +
+    var h = '<div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="#/toolkit">Toolkit</a> › Posters</nav></div>' +
+      '<section class="hero" style="margin-top:12px"><div class="wrap"><div class="kicker">Toolkit</div><h1>Posters</h1>' +
       '<p class="lead"><strong>Classroom posters</strong> show the shared practices in student language, the same design in every room. <strong>Staff guides</strong> give each target on one page: what it looks like, the routines, the ideas and what every subject does.</p></div></section>';
     h += '<section class="section"><div class="wrap"><div class="tabs">' +
       '<a class="tab" aria-selected="' + (set === "classroom") + '" href="#/posters?set=classroom">Classroom posters (' + sharedPosters().length + ")</a>" +
@@ -1138,7 +1312,7 @@
       });
     }
     h += "</div></section>";
-    page("resources", "Posters", h);
+    page("toolkit", "Posters", h);
     fitPosters();
   }
 
@@ -1161,11 +1335,11 @@
     if (!p) return renderNotFound();
     var list = p.subject ? subjectPosters() : sharedPosters();
     var i = list.indexOf(p), prev = list[i - 1], next = list[i + 1];
-    var h = '<div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="#/resources">Resources</a> › ' +
+    var h = '<div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="#/toolkit">Toolkit</a> › ' +
       (p.subject ? '<a href="#/posters?set=subject">Subject examples</a>' : '<a href="#/posters?set=classroom">Classroom posters</a>') + " › " + esc(p.title) + "</nav>" +
       posterToolbar(prev && classroomHref(prev), next && classroomHref(next), p.title, classroomPdf(p), '<a class="btn btn-outline" href="#/routine/' + p.routine + '">How the routine works</a>') +
       '<div class="poster-stage">' + frame(classroomPoster(p)) + "</div></div>";
-    page("resources", p.title + " poster", h);
+    page("toolkit", p.title + " poster", h);
     afterPoster();
   }
 
@@ -1175,10 +1349,10 @@
     var list = staffList(), i = -1;
     list.forEach(function (x, k) { if (x.A.id === a && x.s.id === sId && x.d.id === dId) i = k; });
     var prev = list[i - 1], next = list[i + 1];
-    var h = '<div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="#/resources">Resources</a> › <a href="#/posters?set=staff">Staff guides</a> › ' + esc(A.name + " · " + s.name + " · " + d.name) + "</nav>" +
+    var h = '<div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="#/toolkit">Toolkit</a> › <a href="#/posters?set=staff">Staff guides</a> › ' + esc(A.name + " · " + s.name + " · " + d.name) + "</nav>" +
       posterToolbar(prev && staffHref(prev.A.id, prev.s.id, prev.d.id), next && staffHref(next.A.id, next.s.id, next.d.id), "", staffPdf(a, sId, dId), '<a class="btn btn-outline" href="' + targetHref(a, sId, dId) + '">Open the full guide</a>') +
       '<div class="poster-stage">' + frame(staffPoster(A, s, d)) + "</div></div>";
-    page("resources", s.name + " " + d.name + " staff guide", h);
+    page("toolkit", s.name + " " + d.name + " staff guide", h);
     afterPoster();
   }
 
@@ -1187,27 +1361,34 @@
   }
 
   /* ---------- router ---------- */
-  var FRAMEWORK_ANCHORS = ["layers", "stages", "areas", "why", "documents", "tier2", "data-tracking", "roles", "next-steps", "questions"];
+  // Old addresses (from earlier versions of the site) and where each now lives.
+  var OLD_FRAMEWORK = { layers: "#/framework#why", areas: "#/framework#why", tier2: "#/support#referral", "data-tracking": "#/framework#measuring",
+    roles: "#/role/leaders#method", "next-steps": "#/admin#roadmap", questions: "#/admin#questions", "progressions-intro": "#/curriculum" };
+  function toolkitQuery(q) {
+    var keep = [];
+    if (q.get("area")) keep.push("area=" + q.get("area"));
+    if (q.get("by")) keep.push("by=" + q.get("by"));
+    return keep.length ? "?" + keep.join("&") : "";
+  }
   function redirectFor(parts, q, anchor) {
     var a = anchor ? "#" + anchor : "";
-    if (parts[0] === "overview") return "#/framework" + (anchor === "posters-preview" ? "" : a).replace(/^$/, "");
-    if (parts[0] === "implementation") {
-      if (anchor && FRAMEWORK_ANCHORS.indexOf(anchor) >= 0) return "#/framework" + a;
-      var keep = [];
-      if (q.get("area")) keep.push("area=" + q.get("area"));
-      if (q.get("by")) keep.push("by=" + q.get("by"));
-      return "#/resources" + (keep.length ? "?" + keep.join("&") : "") + a;
-    }
+    if (parts[0] === "overview") return "#/framework";
+    if (parts[0] === "framework" && anchor && OLD_FRAMEWORK[anchor]) return OLD_FRAMEWORK[anchor];
+    if (parts[0] === "implementation") return OLD_FRAMEWORK[anchor] || (anchor && /^(stages|why|documents)$/.test(anchor) ? "#/framework" + a : "#/toolkit" + toolkitQuery(q) + a);
+    if (parts[0] === "resources") return "#/toolkit" + toolkitQuery(q) + a;
+    if (parts[0] === "subjects") return "#/roles";
+    if (parts[0] === "subject" && parts[1]) return "#/role/" + parts[1] + (parts[1] === "english" || parts[1] === "mathematics" ? (anchor === "teach" ? "#method" : a) : a);
     if ((parts[0] === "literacy" || parts[0] === "numeracy") && parts.length === 1) {
       var v = q.get("view");
-      if (v && subject(v)) return "#/subject/" + v + "#" + parts[0];
-      if (v === "method") return "#/" + parts[0] + "#teach";
-      if (v === "routines") return "#/resources?by=" + parts[0] + "#by-target";
+      if (v && subject(v)) return "#/role/" + v + "#" + parts[0];
+      if (v === "method" || anchor === "teach") return "#/role/" + (parts[0] === "literacy" ? "english" : "mathematics") + "#method";
+      if (v === "routines") return "#/toolkit?by=" + parts[0] + "#by-target";
+      if (v === "posters") return "#/posters?set=staff";
       if (anchor === "classroom-posters") return "#/posters?set=classroom";
+      if (anchor === "across") return "#/" + parts[0] + "#who";
     }
     return null;
   }
-
   function route() {
     var raw = location.hash.replace(/^#\/?/, "");
     var anchor = null;
@@ -1228,9 +1409,18 @@
     try {
       if (parts.length === 0) renderHome();
       else if (parts[0] === "framework") renderFramework();
-      else if (parts[0] === "subjects") renderSubjects();
-      else if (parts[0] === "subject" && parts[1]) renderSubject(parts[1]);
-      else if (parts[0] === "resources") renderResources(q);
+      else if (parts[0] === "roles" && parts[1] === "compare") renderCompare(q);
+      else if (parts[0] === "roles") renderRoles();
+      else if (parts[0] === "role" && parts[1]) renderRole(parts[1]);
+      else if (parts[0] === "curriculum" && !parts[1]) renderCurriculum();
+      else if (parts[0] === "curriculum" && parts[1] === "targets") renderDerivation(q);
+      else if (parts[0] === "curriculum" && (parts[1] === "english" || parts[1] === "mathematics")) renderBridge(parts[1], q);
+      else if (parts[0] === "curriculum" && parts[1] === "senior") renderSenior();
+      else if (parts[0] === "curriculum" && parts[1] === "learning-areas") renderLearningAreas();
+      else if (parts[0] === "toolkit") renderToolkit(q);
+      else if (parts[0] === "support") renderSupport();
+      else if (parts[0] === "glossary") renderGlossary();
+      else if (parts[0] === "admin") renderAdmin();
       else if (parts[0] === "posters") renderPosterGallery(q);
       else if (parts[0] === "poster" && parts[1] === "classroom" && parts[2]) renderClassroomPoster(parts[2]);
       else if (parts[0] === "poster" && parts[1] === "staff" && parts.length === 5) renderStaffPoster(parts[2], parts[3], parts[4]);

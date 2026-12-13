@@ -1,6 +1,6 @@
 # TGS Literacy and Numeracy Framework — web app
 
-A static website for the Toowoomba Grammar School Literacy and Numeracy Framework. Its sections are organised by what people come to do: **Literacy** and **Numeracy** (information and stage targets), **Subjects** (strategies, one page per subject), **Resources** (shared routines, teaching moves, posters) and **Framework** (stages, progressions, Tier 2, data tracking, roles). Every target opens a classroom guide.
+A static website for the Toowoomba Grammar School Literacy and Numeracy Framework. Its sections are organised by what people come to do: **The Framework** (why, stages, the 24 targets, who does what), **Your role** (what each teacher is responsible for and does), **Curriculum links** (where the targets come from: the progressions, AC v9 English and Mathematics, the senior syllabuses and the QCE), **Toolkit** (target guides, routines, teaching moves, posters) and **Support** (universal, targeted and intensive support). Every item has one home. **Glossary** and **Admin** are in the footer.
 
 There is no build step and nothing to install. It is plain HTML, CSS and JavaScript, so it runs on GitHub Pages as is, or straight from the folder.
 
@@ -12,7 +12,8 @@ There is no build step and nothing to install. It is plain HTML, CSS and JavaScr
 | `styles.css` | All styling. Stage colours are at the top. | For look and feel |
 | `app.js` | Pages, grids, routing | For layout changes |
 | `audit.js` | Audit mode: flagging, the audit list, export and import | Rarely |
-| `data/content.js` | **All the words:** targets, stage focus, lead methods, subject strategies, classroom ideas, routines, roles, next steps | **Yes, this is where content changes go** |
+| `data/content.js` | **All the words:** targets, stage focus, lead methods, subject strategies, classroom ideas, routines | **Yes, this is where content changes go** |
+| `data/bridge.js` | Curriculum links (official addresses, ACARA codes, why each target, senior syllabuses and the QCE), role pages, support levels, glossary, Admin roadmap and decisions | **Yes** |
 | `data/workbook.js` | Curriculum codes and subject evidence, **generated from the Excel workbook** | No. Regenerate it instead. |
 | `tools/build-workbook-data.ps1` | Regenerates `data/workbook.js` from `Literacy Numeracy Progressions Alignment.xlsx` | Run after changing the workbook |
 | `data/posters.js` | Classroom poster wording (student language) | Yes |
@@ -33,15 +34,17 @@ There is no build step and nothing to install. It is plain HTML, CSS and JavaScr
 
 ## Navigation
 
-- **Home** (`#/`) is the landing page: a site map of every section and its parts, a "Find a target" picker, and shortcuts by subject.
-- Top bar: **Home · Literacy · Numeracy · Subjects · Resources · Framework**.
-  - **Literacy / Numeracy**: about, domains, stage targets, how English or Mathematics teaches it, and links to each subject.
-  - **Subjects**: English, Mathematics, Junior School (P–6), Science, Humanities, Health and PE, Technologies. Each page has that subject's literacy and numeracy strategies for every stage, its routines and its posters. Subject pages are defined in `SUBJECT_PAGES` in `app.js`.
-  - **Resources**: shared routines, routines by target, teaching moves, and the poster galleries.
-  - **Framework**: three layers, stages, documents, progressions, Tier 2 referral, data tracking, roles, next steps and questions.
-- Each section has a **secondary bar** under the header listing its parts. It's defined once in `subnavItems()` in `app.js`, and the Home site map is built from the same list, so the two always match.
-- Old addresses from before the reorganisation (`#/overview`, `#/implementation`, `#/literacy?view=science` and so on) are redirected to their new place by `redirectFor()` in `app.js`.
-
+- Top bar: **Home · The Framework · Your role · Curriculum links · Toolkit · Support**. The footer links **Glossary** and **Admin**.
+  - **Home** (`#/`): five doors, the rationale, an "I teach…" picker and a "Go straight to a target" picker.
+  - **The Framework** (`#/framework`, `#/literacy`, `#/numeracy`): why, the four stages, the 24 targets, lead/apply/reinforce, measuring progress, documents. Literacy and Numeracy pages give the domains, the stage target grid and who teaches it.
+  - **Your role** (`#/roles`, `#/role/<id>`, `#/roles/compare`): one page per role (English, Mathematics, Junior School, Science, Humanities, Health and PE, Technologies, The Arts, Languages, Learning Enhancement, leaders): the responsibility in one sentence, what is not theirs, a lesson, unit and assessment example, their targets or strategies, their curriculum, the first four weeks, routines and posters. Compare shows one target across every subject. Roles are in `data/bridge.js` under `roles`.
+  - **Curriculum links** (`#/curriculum…`, `#/progressions`): how the progressions became the targets, each target's sub-elements and codes with the reason it was chosen, AC v9 English and Mathematics by year, other learning areas, and the senior syllabuses and QCE requirement.
+  - **Toolkit** (`#/toolkit`, target guides, `#/routine/<id>`, `#/move/<id>`, `#/posters`): everything for the classroom.
+  - **Support** (`#/support`): levels of support, referral points, process, EAL/D students.
+  - **Admin** (`#/admin`): a site map generated from the navigation, the development roadmap, decisions, questions for review, saved review notes and sources. The site is public, so nothing confidential belongs there.
+- Each section has a **secondary bar** under the header listing its parts, defined once in `subnavItems()` in `app.js`. The Admin site map is built from the same lists.
+- Old addresses (`#/subjects`, `#/subject/<id>`, `#/resources`, `#/framework#tier2` and so on) are redirected by `redirectFor()` in `app.js`.
+- On this site **tier** only means vocabulary tiers. Support is universal, targeted or intensive.
 ## Teaching moves
 
 Six moves recur across every routine and classroom idea: **Model**, **Talk and listen**, **Practise**, **Write**, **Shared words** and **Check**. Each has a symbol that appears beside every routine and idea, on the guide pages and on the posters. Each move has its own page listing everywhere it's used.
@@ -50,7 +53,7 @@ They're defined in `data/content.js` under `moves`. Routines are tagged in `rout
 
 ## Posters
 
-Under **Implementation → Posters** there are two sets. Each poster is viewable in the app, can be printed from its page, and has a ready-made A4 PDF:
+Under **Toolkit → Posters** there are three sets. Each poster is viewable in the app, can be printed from its page, and has a ready-made A4 PDF:
 
 - **Classroom posters** (`data/posters.js`): one per shared practice, written in student language, all in the same design. Edit the wording in `data/posters.js`.
 - **Subject examples** (also in `data/posters.js`, marked with `subject`): a shared practice applied in one subject and year level. They replace the original three infographics: Year 9 Science report writing, Year 7 Geography reading for meaning, and Year 5 Design and Technologies measurement. More can be added the same way.

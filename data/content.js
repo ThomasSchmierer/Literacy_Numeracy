@@ -60,7 +60,7 @@ window.CONTENT = {
       { name: "Stage targets and teaching methods", what: "One target per domain per stage, the English and Mathematics lead methods, and a strategy for every subject." },
       { name: "Progressions alignment workbook", what: "Each ACARA sub-element mapped to Australian Curriculum content descriptors, Foundation–Year 10, plus subject evidence tables." },
       { name: "Whole School Literacy and Numeracy Plans", what: "Year-by-year objectives and measurement. Still to be written." },
-      { name: "Implementation handbook and intervention plan", what: "Classroom routines, PD sequence and Tier 1–3 intervention. Still to be written; this site's Implementation section is its starting point." }
+      { name: "Implementation handbook and support plan", what: "Classroom routines, PD sequence, and universal, targeted and intensive support. Still to be written; this site's Toolkit, Your role and Support sections are its starting point." }
     ]
   },
 
@@ -215,7 +215,7 @@ window.CONTENT = {
           { t: "Specialist teachers: read aloud", d: "In other learning areas, read short topic texts aloud with planned who/what/why questions, and decode the unit's topic words together." }
         ],
         example: { t: "Reading a new word", lines: ["Point to each sound: /sh/ /i/ /p/.", "Blend the sounds: ship.", "Reread the sentence: does it make sense?"] },
-        tier: "Below benchmark on the decoding or fluency check at the end of Year 2 → refer for **Tier 2** support.",
+        tier: "Below benchmark on the decoding or fluency check at the end of Year 2 → refer for **targeted support**.",
         routines: ["phonics", "fluency", "topic-words"]
       },
       "foundational.writing": {
@@ -252,7 +252,7 @@ window.CONTENT = {
           { t: "Read the visuals", d: "Treat tables, maps and diagrams as text. Ask: what does this show that the words don't?" }
         ],
         example: { t: "Main-idea sentence frame", lines: ["This section explains ___.", "The most important detail is ___ because ___.", "The diagram shows ___."] },
-        tier: "Students not reading fluently by the end of **Year 4** → refer for **Tier 2** support. Decoding is not re-taught in other subjects.",
+        tier: "Students not reading fluently by the end of **Year 4** → refer for **targeted support**. Decoding is not re-taught in other subjects.",
         routines: ["text-structure", "bda", "topic-words"]
       },
       "developing.writing": {
@@ -289,7 +289,7 @@ window.CONTENT = {
           { t: "Vocabulary in the unit plan", d: "Each unit plan names its key subject words and general academic words, and when each will be taught." }
         ],
         example: { t: "Because / but / so on a Year 9 History reading", lines: ["In 1916 Australians voted against conscription **because** many opposed forcing men to fight overseas.", "In 1916 Australians voted against conscription, **but** the result was close.", "In 1916 Australians voted against conscription, **so** the Australian Imperial Force stayed an all-volunteer army."] },
-        tier: "Years 7–8 close the explicit reading period. Below expectation in **Year 7 NAPLAN Reading** → refer for **Tier 2** support.",
+        tier: "Years 7–8 close the explicit reading period. Below expectation in **Year 7 NAPLAN Reading** → refer for **targeted support**.",
         routines: ["text-structure", "sentence-strategies", "source-questions", "topic-words"]
       },
       "consolidating.writing": {
@@ -480,7 +480,7 @@ window.CONTENT = {
           { t: "Other learning areas", d: "Count and compare quantities in everyday routines: “How many more balls do we need for every team?”" }
         ],
         example: { t: "Making ten: 8 + 5", lines: ["8 needs 2 more to make 10.", "Split 5 into 2 and 3.", "8 + 2 = 10, then 10 + 3 = 13."] },
-        tier: "*Proposed:* not yet trusting the count, or still counting by ones, on the early-number assessment at the end of Year 2 → refer for **Tier 2** support.",
+        tier: "*Proposed:* not yet trusting the count, or still counting by ones, on the early-number assessment at the end of Year 2 → refer for **targeted support**.",
         routines: ["identify-check-apply"]
       },
       "foundational.mg": {
@@ -517,7 +517,7 @@ window.CONTENT = {
           { t: "Real money in HASS", d: "Budgets and best-buy tasks in consumer and financial units, with a quick percentage and decimal check first." }
         ],
         example: { t: "Best buy", lines: ["Option A: 3 pens for $4.50. Option B: $1.40 each.", "A: $4.50 ÷ 3 = $1.50 per pen.", "B is cheaper per pen, by 10 cents."] },
-        tier: "*Proposed:* counting processes not secure in **Year 5 NAPLAN Numeracy** or PAT-M (they conclude by Year 5 in the progressions) → refer for **Tier 2** support.",
+        tier: "*Proposed:* counting processes not secure in **Year 5 NAPLAN Numeracy** or PAT-M (they conclude by Year 5 in the progressions) → refer for **targeted support**.",
         routines: ["identify-check-apply", "additive-or-multiplicative"]
       },
       "developing.mg": {
@@ -554,7 +554,7 @@ window.CONTENT = {
           { t: "Additive or multiplicative?", d: "Before solving any proportion problem, students decide which kind of situation it is." }
         ],
         example: { t: "Rearranging a Science formula", lines: ["Speed = distance ÷ time, so s = d ÷ t.", "To find time: t = d ÷ s.", "A cyclist travels 24 km at 16 km/h: t = 24 ÷ 16 = 1.5 hours."] },
-        tier: "*Proposed:* additive strategies or fractions not secure in **Year 7 NAPLAN Numeracy** (they conclude by Years 8 and 9) → refer for **Tier 2** support before proportional reasoning depends on them.",
+        tier: "*Proposed:* additive strategies or fractions not secure in **Year 7 NAPLAN Numeracy** (they conclude by Years 8 and 9) → refer for **targeted support** before proportional reasoning depends on them.",
         routines: ["identify-check-apply", "additive-or-multiplicative"]
       },
       "consolidating.mg": {
@@ -801,7 +801,7 @@ window.CONTENT = {
       { t: "Run the targets past HoD English, Junior School Curriculum and Director of Studies", d: "Including each Head of Department checking their own subject table.", status: "Next" },
       { t: "Measuring success", d: "Year 1 data audit; confirm tools for early years, oral language and Year 10.", status: "Not started" },
       { t: "Implementation timeline with evaluation checkpoints", d: "Mapped to the stages, built into the Framework.", status: "Not started" },
-      { t: "Tier 1–3 intervention plan", d: "Including how Tier 2 and 3 students are identified, with the Diverse Learners team.", status: "Not started" },
+      { t: "Universal, targeted and intensive support plan", d: "Including how students for targeted and intensive support are identified, with the Diverse Learners team.", status: "Not started" },
       { t: "Handbook and PD sequence", d: "Turning the routines on this site into a staff handbook and a professional learning sequence.", status: "Not started" },
       { t: "Years 11–12", d: "Mapping the Extending targets to QCE syllabuses.", status: "Not started" },
       { t: "Simplify the Framework", d: "Shorten, fix numbering and grammar-check the full document.", status: "Not started" }
@@ -811,7 +811,7 @@ window.CONTENT = {
       "Should the Years 7–10 writing method name The Writing Revolution, or describe it by its activities as it does now? Framework §2.5 needs reconciling either way.",
       "What order are the sentence strategies taught in, term by term, in Years 7–10?",
       "Who writes the shared oral rubrics (P–2, 3–6, 7–10)?",
-      "The numeracy Tier 2 referral points (end of Year 2, Year 5, Year 7) are proposed. Confirm the points and thresholds with the Mathematics Head of Department and the Diverse Learners team.",
+      "The numeracy referral points for targeted support (end of Year 2, Year 5, Year 7) are proposed. Confirm the points and thresholds with the Mathematics Head of Department and the Diverse Learners team.",
       "The subject tables rest on the workbook's reading of each achievement standard, and several cells are inferred. Each Head of Department should check their own.",
       "The Arts, Languages, numeracy in English and literacy in Mathematics are not yet covered."
     ]
