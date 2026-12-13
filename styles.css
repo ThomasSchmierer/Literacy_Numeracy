@@ -452,7 +452,7 @@ td.poster-td .poster-tile .poster-frame { max-width: 200px; }
 .poster .p-stages i { font-style: normal; color: #fff; font-weight: 700; font-size: 12px; padding: 3px 10px; border-radius: 999px; }
 
 /* staff guide: dense but clear */
-.poster-staff .p-hero { padding: 28px 40px 24px; gap: 22px; }
+.poster-staff .p-hero { padding: 20px 40px 16px; gap: 22px; }
 .poster-staff .p-icon { width: 78px; height: 78px; }
 .poster-staff .p-kicker { font-size: 12px; margin-bottom: 6px; }
 .poster-staff .p-by { font-size: 13.5px; color: #e8eefa; margin-bottom: 6px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -462,7 +462,7 @@ td.poster-td .poster-tile .poster-frame { max-width: 200px; }
 .poster-staff .p-focus b { text-transform: uppercase; letter-spacing: .06em; font-size: 11px; color: var(--acc); margin-right: 6px; }
 .poster-staff .p-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 26px; padding: 4px 40px 0; }
 .poster-staff h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .07em; color: var(--acc); border-bottom: 2px solid #e3e6eb; padding-bottom: 4px; margin: 14px 0 7px !important; }
-.poster-staff p, .poster-staff li { font-size: 12.5px; line-height: 1.42; }
+.poster-staff p, .poster-staff li { font-size: 12px; line-height: 1.38; }
 .poster-staff ul, .poster-staff ol { margin: 0; padding: 0; list-style: none; }
 .poster-staff .p-ticks li { position: relative; padding-left: 20px; margin-bottom: 5px; }
 .poster-staff .p-ticks li::before { content: "\2713"; position: absolute; left: 2px; top: 0; font-weight: 800; color: var(--acc); }
@@ -473,11 +473,11 @@ td.poster-td .poster-tile .poster-frame { max-width: 200px; }
 .poster-staff .p-ideas li { counter-increment: i; position: relative; padding-left: 30px; margin-bottom: 8px; }
 .poster-staff .p-ideas li::before { content: counter(i); position: absolute; left: 0; top: 0; width: 21px; height: 21px; border-radius: 50%; background: var(--acc); color: #fff; font-weight: 800; font-size: 11.5px; display: grid; place-items: center; }
 .poster-staff .p-subjects { padding: 0 40px; }
-.poster-staff .p-subj-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.poster-staff .p-subj { background: #f4f6fa; border-radius: 8px; padding: 8px 10px; border-top: 4px solid #2F5597; }
-.poster-staff .p-subj b { display: block; font-size: 12.5px; margin-bottom: 3px; }
+.poster-staff .p-subj-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+.poster-staff .p-subj { background: #f4f6fa; border-radius: 8px; padding: 6px 8px; border-top: 3px solid #2F5597; }
+.poster-staff .p-subj b { display: block; font-size: 11.5px; margin-bottom: 2px; }
 .poster-staff .p-subj b i { font-style: normal; font-weight: 700; font-size: 10px; background: #e3e6eb; color: #4a525c; padding: 1px 6px; border-radius: 999px; margin-left: 4px; }
-.poster-staff .p-subj p { font-size: 11.5px; line-height: 1.38; }
+.poster-staff .p-subj p { font-size: 10.5px; line-height: 1.3; margin: 0; }
 .poster-staff .p-example { margin: 14px 40px 0; padding: 10px 16px; border-width: 2px; }
 .poster-staff .p-example h3 { font-size: 11.5px; margin-bottom: 4px; }
 .poster-staff .p-example p { font-size: 12px; line-height: 1.4; }

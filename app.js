@@ -372,7 +372,7 @@
   }
 
   /* ---------- shared routines and posters for a role ---------- */
-  var SUBJECT_WHO = { science: /Science/, humanities: /Humanities|Geography|HASS/, hpe: /Health|HPE/, technologies: /Technolog/ };
+  var SUBJECT_WHO = { science: /Science/, humanities: /Humanities|Geography|HASS/, hpe: /Health|HPE/, technologies: /Technolog/, arts: /Arts|Music|Drama/, languages: /Languages/ };
   function routinesFor(sp) {
     return Object.keys(C.routines).filter(function (r) {
       var R = C.routines[r];
@@ -504,10 +504,11 @@
     h += '<section class="section" id="curriculum"><div class="wrap"><h2>Where it sits in your curriculum</h2><div class="card">';
     if (r.curriculum) {
       h += "<p>Every target is anchored in AC v9 content descriptions and, for Years 11–12, in the senior syllabus objectives.</p><div class=\"chips\">" + r.curriculum.map(function (c) { return '<a class="chip" href="' + c[0] + '">' + esc(c[1]) + " →</a>"; }).join("") + '<a class="chip" href="#/curriculum/targets">Progressions to targets →</a></div>';
-    } else if (r.acArea) {
+    } else if (r.acLink) {
       h += "<p>Your literacy and numeracy strategies are grounded in your own subject’s achievement standards, not in English or Mathematics. Start from your own curriculum:</p><ul>" +
-        "<li>" + ext(B.links.acYear.replace("{area}", r.acArea).replace("/{year}", ""), "AC v9 " + r.short + " (ACARA)") + ": turn on <em>General capabilities</em> to see where Literacy and Numeracy are tagged in each content description.</li>" +
-        (subj ? '<li><a href="#/progressions?set=subjects&subject=' + subj.id + '&kind=literacy">' + esc(r.short) + "’s literacy evidence, year by year →</a> and <a href=\"#/progressions?set=subjects&subject=" + subj.id + '&kind=numeracy">numeracy evidence →</a> (from the alignment workbook)</li>' : "") +
+        "<li>" + ext(r.acLink, r.acName + " (ACARA)") + (/learning-areas/.test(r.acLink) ? ": choose your year level on that page, and turn on <em>General capabilities</em> to see where Literacy and Numeracy are tagged in each content description." : "") + "</li>" +
+        (r.acMore ? "<li>" + ext(r.acMore, r.acMoreName + " (ACARA)") + "</li>" : "") +
+        (subj && subj.workbook ? '<li><a href="#/progressions?set=subjects&subject=' + subj.id + '&kind=literacy">' + esc(r.short) + "’s literacy evidence, year by year →</a> and <a href=\"#/progressions?set=subjects&subject=" + subj.id + '&kind=numeracy">numeracy evidence →</a> (from the alignment workbook)</li>' : "") +
         '<li><a href="#/curriculum/learning-areas">What AC v9 says literacy and numeracy look like in each learning area →</a></li>' +
         "<li>In Years 11–12, your senior syllabus is on the " + ext(B.links.qcaaSyllabuses, "QCAA syllabuses page") + ". Its assessment relies on the Extending targets.</li></ul>";
     } else {
@@ -578,7 +579,7 @@
 
   function renderDerivation(q) {
     var a = q.get("area") === "numeracy" ? "numeracy" : "literacy", A = C[a];
-    var h = hero("Curriculum links", "From the progressions to the targets", "For each target: the progression sub-elements it draws on, the AC v9 " + A.lead + " codes for its target year (from the alignment workbook), and why it is that stage’s focus. The reasons are a draft for the Heads of Department to review.", []);
+    var h = hero("Curriculum links", "From the progressions to the targets", "For each target: the progression sub-elements it draws on, the AC v9 " + A.lead + " codes for its target year (from the alignment workbook), and why it is that stage’s focus.", []);
     h += '<section class="section"><div class="wrap"><div class="tabs">' + ["literacy", "numeracy"].map(function (k) { return '<a class="tab" aria-selected="' + (k === a) + '" href="#/curriculum/targets?area=' + k + '">' + C[k].name + "</a>"; }).join("") + "</div>";
     C.stages.forEach(function (s) {
       h += '<h2 class="stage-h stage-text-' + s.id + '" id="' + s.id + '">' + esc(s.name) + " · " + esc(s.long) + ' <span class="muted small">checked at the end of Year ' + esc(s.targetYear) + "</span></h2><div class=\"deriv-grid\">";
@@ -625,7 +626,7 @@
     var S = B.senior, T = ["literacy", "numeracy"];
     var h = hero("Curriculum links · Years 11–12", "Senior syllabuses and the QCE", "In Years 11–12 the Extending targets continue through the QCAA senior syllabuses. Senior English and Mathematics are also how students meet the **QCE literacy and numeracy requirement**.", [["#qce", "The QCE requirement"], ["#map", "Targets to objectives"], ["#subjects", "The syllabuses"]]);
     h += '<section class="section" id="qce"><div class="wrap"><div class="card qce-card"><h2>The QCE literacy and numeracy requirement</h2><p>' + md(S.qce.standard) + "</p><p>" + md(S.qce.how) + "</p><p>" + md(S.qce.other) + " " + ext(B.links.qcaaShortLiteracy, "Literacy Short Course") + " · " + ext(B.links.qcaaShortNumeracy, "Numeracy Short Course") + '</p><p class="callout info">' + md(S.qce.meaning) + '</p><p class="small" style="margin:0">Source: ' + ext(B.links.qceEligibility, "QCE and QCIA handbook, 2.1 Eligibility for a QCE") + " (QCAA).</p></div></div></section>";
-    h += '<section class="section" id="map"><div class="wrap"><h2>Extending targets → syllabus objectives</h2><p class="section-intro">Which numbered syllabus objectives each Extending target supports, in the senior subjects TGS offers. Hover or tap a number to read the objective. This mapping is a draft for the Heads of Department to review.</p>';
+    h += '<section class="section" id="map"><div class="wrap"><h2>Extending targets → syllabus objectives</h2><p class="section-intro">Which numbered syllabus objectives each Extending target supports, in the senior subjects TGS offers. Hover or tap a number to read the objective.</p>';
     T.forEach(function (a) {
       var A = C[a], subs = S.subjects.filter(function (x) { return x.area === a; });
       h += '<h3 class="grid-title">' + esc(A.name) + '</h3><div class="tbl-wrap"><table class="tbl senior-map"><thead><tr><th>Extending target</th>' + subs.map(function (x) { return "<th>" + esc(x.name) + '<span class="small muted">' + esc(x.type) + "</span></th>"; }).join("") + "</tr></thead><tbody>";
@@ -973,7 +974,7 @@
       h += "<h2>Subject evidence, year by year</h2>" +
         '<p class="section-intro">What each subject’s own Australian Curriculum achievement standard requires or offers, against the three ' + kind + " domains. These are the evidence behind the subject strategies on each target page.</p>";
       h += '<div class="controls"><label for="subj-sel">Subject</label><select id="subj-sel">' +
-        C.subjects.map(function (x) { return '<option value="' + x.id + '"' + (x.id === sj.id ? " selected" : "") + ">" + esc(x.name) + "</option>"; }).join("") +
+        C.subjects.filter(function (x) { return x.workbook; }).map(function (x) { return '<option value="' + x.id + '"' + (x.id === sj.id ? " selected" : "") + ">" + esc(x.name) + "</option>"; }).join("") +
         '</select><div class="tabs" style="margin:0">' +
         ["literacy", "numeracy"].map(function (k) { return '<a class="tab" aria-selected="' + (k === kind) + '" href="#/progressions?set=subjects&subject=' + sj.id + "&kind=" + k + '">' + C[k].name + "</a>"; }).join("") +
         "</div></div>";

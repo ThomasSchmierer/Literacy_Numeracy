@@ -30,7 +30,11 @@ window.CONTENT = {
     { id: "hpe", name: "Health and PE", workbook: "Health and PE",
       note: "Achievement standards cover two year levels each from Year 1, so the same link applies across each band." },
     { id: "technologies", name: "Technologies", workbook: "Technologies",
-      note: "Design and Technologies, and Digital Technologies. Achievement standards cover two year levels each from Year 1." }
+      note: "Design and Technologies, and Digital Technologies. Achievement standards cover two year levels each from Year 1." },
+    { id: "arts", name: "The Arts",
+      note: "Dance, Drama, Media Arts, Music and Visual Arts. Links for Prep to Year 6 quote the Arts learning area achievement standard; Years 7–10 quote Visual Arts, Music or Drama. Achievement standards cover two year levels each from Year 1. Numeracy is not in the achievement standards, so every numeracy strategy is an opportunity." },
+    { id: "languages", name: "Languages",
+      note: "Achievement standards are worded the same way for every language. Links quote the F–10 sequence; students who start a language in Year 7 follow the 7–10 sequence, which builds the same skills from a later start. Numeracy is not in the achievement standards, so every numeracy strategy is an opportunity." }
   ],
 
   overview: {
@@ -190,6 +194,42 @@ window.CONTENT = {
           sl: { l: "Communicating “to a range of audiences, including using digital tools” (Yrs 9–10).", s: "A client-style presentation of the final solution." },
           reading: { l: "Digital Technologies: “critically evaluate alternative solutions against stakeholder elicited user stories” (Yrs 9–10).", s: "Compare stakeholder requirements against technical documentation." },
           writing: { l: "Discursive writing on innovation and emerging technologies (Yrs 9–10).", s: "An outlined, multi-paragraph evaluative report with a revision step." } }
+      },
+      arts: {
+        foundational: {
+          sl: { l: "“describe experiences, observations, ideas and/or feelings about arts works” (F); “describe where, why and/or how people… experience the arts” (Yrs 1–2).", s: "Talk about an artwork, dance or song with sentence starters (“I can see… I can hear… It makes me feel… because…”). Students explain their own work in a full sentence." },
+          reading: { l: "Not in the achievement standard.", gap: true, s: "Shared reading of picture books, rhymes and song lyrics. Display the unit’s arts words (line, colour, beat, loud, soft) and point to them as they are used." },
+          writing: { l: "Not in the achievement standard.", gap: true, s: "Label drawings and add a sentence-frame caption (“My picture shows… I used…”)." } },
+        developing: {
+          sl: { l: "“describe use of elements, concepts and/or conventions” (Yrs 3–4); “explain the use of elements, concepts and/or conventions” (Yrs 5–6).", s: "Structured critique with the whole-school discussion stems, using arts terms (texture, tempo, tension, focus)." },
+          reading: { l: "Viewing and interpreting arts works: “describe how the arts communicate ideas, perspectives and/or meaning” (Yrs 5–6).", s: "Teach students to read an artwork, performance or song like a text: what they notice, what it means, and what makes them think so. Pre-teach the unit’s arts words." },
+          writing: { l: "Visual Arts: “develop and document ideas for their own artworks” (Yrs 5–6). Music: “notate, document and/or record the music they compose” (Yrs 5–6).", s: "An artist statement as a TEEL paragraph: my idea (topic), how I made it (explanation), the elements I used (evidence), link back to the theme." } },
+        consolidating: {
+          sl: { l: "Drama: “employ performance skills to convey dramatic action and communicate ideas” (Yrs 7–8). Visual Arts: “describe respectful approaches to creating and/or responding to artworks” (Yrs 7–8).", s: "Critique sessions with paraphrase-and-question stems. Students justify an artistic choice aloud before writing about it." },
+          reading: { l: "Visual Arts: “evaluate the ways that visual artists across cultures, times, places and/or other contexts communicate ideas” (Yrs 7–8).", s: "Explicitly teach how to read an artwork, a score or a script, and an artist’s or critic’s statement. Pair two works on the same theme and compare them." },
+          writing: { l: "Visual Arts: “analyse how visual conventions, visual arts processes and materials are manipulated” (Yrs 7–8). Music: “notate, document and/or record the music they compose” (Yrs 7–8).", s: "Analysis paragraphs in TEEL, planned with an outline: a claim about the work, how the artist achieves it, evidence from the work, link to its meaning. Sentence strategies practised with arts content." } },
+        extending: {
+          sl: { l: "Visual Arts: “curate and present exhibitions” … “to engage audiences” (Yrs 9–10). Drama: “use performance skills relevant to style and/or form” (Yrs 9–10).", s: "A spoken artist talk or director’s note to a real audience, adapted for that audience." },
+          reading: { l: "Visual Arts: “evaluate how visual arts are used to celebrate and challenge perspectives of Australian identity” (Yrs 9–10).", s: "Compare two critical readings of the same work (for example two reviews of an Australian production) and judge the evidence each one uses." },
+          writing: { l: "Visual Arts: “document and reflect on their own visual arts practice” (Yrs 9–10). Drama: “analyse how and why the elements of drama… are manipulated” (Yrs 9–10).", s: "An outlined, multi-paragraph analysis or reflective folio statement, revised before submission, using arts terms accurately." } }
+      },
+      languages: {
+        foundational: {
+          sl: { l: "“use cues to respond to questions and instructions, and use simple formulaic language” (Yrs 1–2).", s: "Daily routines in the language (greetings, instructions, the date). Students answer in full formulaic sentences." },
+          reading: { l: "“locate and convey key items of information in texts using non-verbal, visual and contextual cues” (Yrs 1–2).", s: "Shared reading of picture books and songs, pointing out the cues in pictures and context." },
+          writing: { l: "“use familiar words and modelled language to create texts” (Yrs 1–2).", s: "Copy and complete modelled sentences, labels and captions." } },
+        developing: {
+          sl: { l: "“initiate and use strategies to maintain interactions” (Yrs 5–6).", s: "Paired conversations and role plays with sentence starters, rehearsed aloud before anything is written." },
+          reading: { l: "“use strategies to locate and interpret information and ideas in texts” (Yrs 5–6).", s: "Teach comprehension strategies explicitly: predict from the text type, use known words and cognates, then check the meaning." },
+          writing: { l: "“sequence information and ideas, and use conventions appropriate to text type” (Yrs 5–6); compare structures with English “using some metalanguage” (Yrs 5–6).", s: "Use the same grammar terms as English (noun, verb, subject, tense) and compare sentence structures across the two languages." } },
+        consolidating: {
+          sl: { l: "“initiate and maintain interactions… in familiar and some unfamiliar contexts” (Yrs 7–8).", s: "Paraphrase-and-question stems in the language. Prepared speaking first, then spontaneous speaking." },
+          reading: { l: "“interpret information, ideas and opinions in texts” (Yrs 7–8).", s: "Teach how authentic texts (menus, timetables, social media posts, news items) are organised, and how opinions are signalled." },
+          writing: { l: "“select and use vocabulary, sentence structures” … “to create texts”; “comment on structures and features… using metalanguage” (Yrs 7–8).", s: "Sentence combining and expansion in the language. Written drafts use the same correction codes as English." } },
+        extending: {
+          sl: { l: "“contribute to and extend interactions… in increasingly unfamiliar contexts” (Yrs 9–10).", s: "Sustained discussion of an issue, moving between informal and formal speech." },
+          reading: { l: "“interpret texts by evaluating and synthesising information, ideas and perspectives”; “how features of language can be used to influence audience response” (Yrs 9–10).", s: "Compare two texts on the same topic and evaluate how each one tries to persuade its audience." },
+          writing: { l: "“create texts, selecting and manipulating language for a range of contexts, purposes and audiences”; “use language devices to enhance meaning and cohesion” (Yrs 9–10).", s: "Outlined, multi-paragraph texts with cohesive devices, revised against a checklist." } }
       }
     },
     details: {
@@ -467,6 +507,42 @@ window.CONTENT = {
           na: { l: "Digital Technologies: “design and validate algorithms” (Yrs 9–10).", s: "Test validation logically with boundary values and expected outputs." },
           mg: { l: "Not in Design and Technologies' standard (Yrs 9–10).", gap: true, s: "Tolerances, precision and trigonometry in technical drawings." },
           sp: { l: "Digital Technologies: “acquire, interpret and model complex data with databases” (Yrs 9–10).", s: "Query and evaluate datasets, critiquing the conclusions drawn from them." } }
+      },
+      arts: {
+        foundational: {
+          na: { l: "Not in the achievement standard.", gap: true, s: "Count beats and claps. Make and copy patterns in sound, movement and colour." },
+          mg: { l: "Not in the achievement standard.", gap: true, s: "Position and direction words in dance and drama (in front, behind, left, right). Compare sizes and lengths when making." },
+          sp: { l: "Not in the achievement standard.", gap: true, s: "A class tally or picture graph of favourite songs or colours, using Mathematics’ conventions." } },
+        developing: {
+          na: { l: "Not in the achievement standard.", gap: true, s: "Note values as fractions of a beat, and time signatures as equal groups. Repeating and growing patterns in design and choreography." },
+          mg: { l: "Not in the achievement standard.", gap: true, s: "Estimate first, then measure and rule accurately for artworks and sets. Symmetry and transformations in design and dance." },
+          sp: { l: "Not in the achievement standard.", gap: true, s: "Survey an audience after a performance and display the results using the school’s graph conventions." } },
+        consolidating: {
+          na: { l: "Not in the achievement standard.", gap: true, s: "Ratio and proportion: enlarging an image with a grid, mixing colours in ratios, tempo in beats per minute. Check proportional reasoning before the unit." },
+          mg: { l: "Not in the achievement standard.", gap: true, s: "Scale and perspective drawing, and stage and floor plans to scale. Name each scale as a ratio." },
+          sp: { l: "Not in the achievement standard.", gap: true, s: "Collect and interpret audience feedback data after a performance or exhibition." } },
+        extending: {
+          na: { l: "Not in the achievement standard.", gap: true, s: "Budgets and ticket pricing for a production or exhibition, built as a simple spreadsheet model." },
+          mg: { l: "Not in the achievement standard.", gap: true, s: "Precise measurement in set, lighting and exhibition design: angles, sightlines and stated tolerances." },
+          sp: { l: "Not in the achievement standard.", gap: true, s: "Evaluate data claims about the arts (audience numbers, streaming figures) and the reasoning behind them." } }
+      },
+      languages: {
+        foundational: {
+          na: { l: "Not in the achievement standard.", gap: true, s: "Count, say and read numbers in the language through songs and games." },
+          mg: { l: "Not in the achievement standard.", gap: true, s: "Days, months, the date and position words in the language." },
+          sp: { l: "Not in the achievement standard.", gap: true, s: "Class surveys (favourite foods, pets) asked in the language and shown as picture graphs." } },
+        developing: {
+          na: { l: "Not in the achievement standard.", gap: true, s: "Prices and change in shopping role plays, with simple calculations." },
+          mg: { l: "Not in the achievement standard.", gap: true, s: "Telling the time, 24-hour time, dates, and measurements in recipes." },
+          sp: { l: "Not in the achievement standard.", gap: true, s: "Survey the class in the language and present the results using the school’s graph conventions." } },
+        consolidating: {
+          na: { l: "Not in the achievement standard.", gap: true, s: "Currency conversion as a rate: estimate first, then calculate." },
+          mg: { l: "Not in the achievement standard.", gap: true, s: "Timetables and 24-hour time; metric measures in recipes and travel." },
+          sp: { l: "Not in the achievement standard.", gap: true, s: "Read statistics in authentic texts (for example population or weather data) and say what they show." } },
+        extending: {
+          na: { l: "Not in the achievement standard.", gap: true, s: "Plan the budget for a trip, including currency conversion." },
+          mg: { l: "Not in the achievement standard.", gap: true, s: "Distances and travel times on maps of the country, with time zones." },
+          sp: { l: "Not in the achievement standard.", gap: true, s: "Evaluate statistics quoted in news texts in the language." } }
       }
     },
     details: {
@@ -813,7 +889,7 @@ window.CONTENT = {
       "Who writes the shared oral rubrics (P–2, 3–6, 7–10)?",
       "The numeracy referral points for targeted support (end of Year 2, Year 5, Year 7) are proposed. Confirm the points and thresholds with the Mathematics Head of Department and the Diverse Learners team.",
       "The subject tables rest on the workbook's reading of each achievement standard, and several cells are inferred. Each Head of Department should check their own.",
-      "The Arts, Languages, numeracy in English and literacy in Mathematics are not yet covered."
+      "Numeracy in English, and literacy in Mathematics in Years 7–10, are not yet covered."
     ]
   },
 
