@@ -280,7 +280,7 @@
       h += '<section class="section" id="stages"><div class="wrap"><h2>The four stages</h2><div class="grid-2 stage-detail">';
       var naplan = { foundational: "None in this stage", developing: "Years 3 and 5", consolidating: "Years 7 and 9", extending: "None in this stage" };
       C.stages.forEach(function (s) {
-        h += '<div class="card stage-block stage-' + s.id + '" style="border-top:6px solid ' + s.colour + '"><h3>' + esc(s.name) + ' <span class="muted small">' + esc(s.long) + "</span></h3><p>" + esc(s.plain) + "</p>" +
+        h += '<div class="card stage-block" style="border:2px solid ' + s.colour + ';border-top-width:8px"><h3 style="color:' + s.colour + '">' + esc(s.name) + ' <span class="muted small">' + esc(s.long) + "</span></h3><p>" + esc(s.plain) + "</p>" +
           '<p class="small"><strong>Targets checked:</strong> end of Year ' + esc(s.targetYear) + " · <strong>NAPLAN:</strong> " + esc(naplan[s.id]) + "</p>" +
           ["literacy", "numeracy"].map(function (a) {
             return '<p class="small" style="margin:8px 0 2px"><strong>' + esc(C[a].name) + " targets</strong></p><ul class=\"stage-targets\">" + C[a].domains.map(function (d) {
