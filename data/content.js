@@ -59,12 +59,18 @@ window.CONTENT = {
       "Consistency across year levels, subjects and the Junior and Senior Schools is what makes the approach work in a P–12 boarding school."
     ],
     documents: [
-      { name: "Literacy and Numeracy Statement", what: "A short, outward-facing summary for parents and new staff." },
-      { name: "Literacy and Numeracy Framework", what: "Definitions, the four stages, roles and the research behind them. This site is built on it." },
-      { name: "Stage targets and teaching methods", what: "One target per domain per stage, the English and Mathematics lead methods, and a strategy for every subject." },
-      { name: "Progressions alignment workbook", what: "Each ACARA sub-element mapped to Australian Curriculum content descriptors, Foundation–Year 10, plus subject evidence tables." },
-      { name: "Whole School Literacy and Numeracy Plans", what: "Year-by-year objectives and measurement. Still to be written." },
-      { name: "Implementation handbook and support plan", what: "Classroom routines, PD sequence, and universal, targeted and intensive support. Still to be written; this site's Toolkit, Your role and Support sections are its starting point." }
+      { name: "Literacy and Numeracy Statement", what: "A short, outward-facing summary for parents and new staff.", for: "Parents and new staff", status: "Drafted",
+        site: [["#/", "Home"]] },
+      { name: "Literacy and Numeracy Framework", what: "Definitions, the four stages, roles and the research behind them. This site is built on it.", for: "All staff and school leaders", status: "Drafted",
+        site: [["#/framework", "The Framework"], ["#/framework/responsibility", "Who does what"]] },
+      { name: "Stage targets and teaching methods", what: "One target per domain per stage, the English and Mathematics lead methods, and a strategy for every subject.", for: "Every teacher", status: "Drafted",
+        site: [["#/framework/targets", "The 24 targets"], ["#/toolkit/guides", "Target guides"], ["#/roles", "Your role"]] },
+      { name: "Progressions alignment workbook", what: "Each ACARA sub-element mapped to Australian Curriculum content descriptors, Foundation–Year 10, plus subject evidence tables.", for: "Heads of Department and curriculum leaders", status: "Drafted",
+        site: [["#/progressions", "The progressions"], ["#/curriculum/targets", "Progressions to targets"]] },
+      { name: "Whole School Literacy and Numeracy Plans", what: "Year-by-year objectives and measurement.", for: "School leaders and year-level teams", status: "Still to be written",
+        site: [["#/framework/measuring", "Measuring progress"]] },
+      { name: "Implementation handbook and support plan", what: "Classroom routines, professional learning sequence, and universal, targeted and intensive support.", for: "Every teacher, and the Learning Enhancement team", status: "Still to be written",
+        site: [["#/toolkit", "Toolkit"], ["#/support", "Support"]] }
     ]
   },
 

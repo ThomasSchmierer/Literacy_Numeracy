@@ -155,6 +155,10 @@
     return '<section class="hero"><div class="wrap"><div class="kicker">' + esc(kicker) + "</div><h1>" + esc(title) + "</h1>" + (lead ? '<p class="lead">' + md(lead) + "</p>" : "") +
       heroActions(actions) + "</div></section>";
   }
+  // A short "how to read this page" card, so no page depends on the reader already knowing the Framework.
+  function explain(title, paras) {
+    return '<div class="card explain"><h2>' + esc(title) + "</h2>" + paras.map(function (p) { return "<p>" + md(p) + "</p>"; }).join("") + "</div>";
+  }
   // The other pages in a section, as cards (used on each section's overview page).
   function sectionDoors(key, blurbs) {
     var c = currentCtx();
@@ -266,16 +270,35 @@
       return page("framework", "The Framework", h);
     }
     if (sub === "stages") {
-      h = hero(K, "Four stages, used everywhere", "Every target, method and strategy is organised by the same four developmental stages. The stages are not the same as ACARA’s progression levels or the EAL/D phases (see the [glossary](#/glossary)).", []);
-      h += '<section class="section" id="stages"><div class="wrap"><div class="grid-4">';
+      h = hero(K, "Four stages, used everywhere", "The Framework groups the thirteen year levels from Prep to Year 12 into four developmental stages. Every target, teaching method and subject strategy on this site is organised by these same four stages.", [["#/framework/targets", "The 24 targets"]]);
+      h += '<section class="section"><div class="wrap">' + explain("Why stages, not year levels", [
+        "The ACARA progressions describe hundreds of skills across thirteen year levels: far more than any school can target at once. Grouping the years into four stages lets the Framework name **one focus for each domain in each stage**, so every teacher in that stage is working on the same few things.",
+        "A stage is a band of year levels with a common teaching focus. It describes **what is taught**, not a label for a student. Students move through the year levels at different rates, which is why the [referral points](#/support/referral) exist.",
+        "Each stage has a **target year**: the last year of the stage, when the targets are checked. Extending is checked in Year 10, where the Australian Curriculum ends, and carried into Years 11–12 through the [senior syllabuses](#/curriculum/senior).",
+        "The stages are not ACARA’s progression levels or the EAL/D phases, even where the names are similar. The [glossary](#/glossary) explains the difference."
+      ]) + "</div></section>";
+      h += '<section class="section" id="stages"><div class="wrap"><h2>The four stages</h2><div class="grid-2 stage-detail">';
+      var naplan = { foundational: "None in this stage", developing: "Years 3 and 5", consolidating: "Years 7 and 9", extending: "None in this stage" };
       C.stages.forEach(function (s) {
-        h += '<div class="stage-card stage-' + s.id + '"><div class="s-name">' + esc(s.name) + '</div><div class="s-years">' + esc(s.long) + "</div><p>" + esc(s.plain) + "</p></div>";
+        h += '<div class="card stage-block stage-' + s.id + '" style="border-top:6px solid ' + s.colour + '"><h3>' + esc(s.name) + ' <span class="muted small">' + esc(s.long) + "</span></h3><p>" + esc(s.plain) + "</p>" +
+          '<p class="small"><strong>Targets checked:</strong> end of Year ' + esc(s.targetYear) + " · <strong>NAPLAN:</strong> " + esc(naplan[s.id]) + "</p>" +
+          ["literacy", "numeracy"].map(function (a) {
+            return '<p class="small" style="margin:8px 0 2px"><strong>' + esc(C[a].name) + " targets</strong></p><ul class=\"stage-targets\">" + C[a].domains.map(function (d) {
+              return '<li><a href="' + targetHref(a, s.id, d.id) + '">' + esc(d.name) + "</a>: " + md(C[a].targets[s.id][d.id]) + "</li>";
+            }).join("") + "</ul>";
+          }).join("") + "</div>";
       });
       h += "</div></div></section>";
       return page("framework", "Four stages", h);
     }
     if (sub === "targets") {
       h = hero(K, "The 24 stage targets", "One target per domain per stage: what a student can do by the end of the stage. **Click a target** for its classroom guide.", [["#/curriculum/targets", "Where each target comes from"], ["#literacy-targets", "Literacy"], ["#numeracy-targets", "Numeracy"]]);
+      h += '<section class="section"><div class="wrap">' + explain("How to read the grids", [
+        "**Rows are the four stages**, from Foundational (Prep–Year 2) at the top to Extending (Years 10–12) at the bottom. **Columns are the domains**: Speaking and listening, Reading and Writing for literacy; Number and algebra, Measurement and geometry, and Statistics and probability for numeracy.",
+        "Each cell is **one target**, written as what a student can do by the end of that stage. Read down a column to see how a skill grows from Prep to Year 12.",
+        "Targets are checked at the end of each stage (Years 2, 6, 9 and 10). The [Measuring progress](#/framework/measuring) page shows the evidence used.",
+        "**Click any target** for its guide: what it looks like, the shared routines, classroom ideas, how English or Mathematics teaches it, and what every other subject does."
+      ]) + "</div></section>";
       h += '<section class="section" id="targets"><div class="wrap">';
       ["literacy", "numeracy"].forEach(function (a) { h += '<h2 class="grid-title" id="' + a + '-targets">' + esc(C[a].name) + "</h2>" + targetsGrid(C[a]); });
       h += '<p class="grid-hint">Extending targets are checked in Year 10, where the Australian Curriculum ends. In Years 11–12 they continue through the <a href="#/curriculum/senior">senior English and Mathematics syllabuses</a>.</p></div></section>';
@@ -294,8 +317,15 @@
       return page("framework", "Who does what", h);
     }
     if (sub === "measuring") {
-      h = hero(K, "Measuring progress: the data tracking map", "What evidence tracks student progress against the targets at each stage. NAPLAN falls at the stage boundaries: Year 3 starts Developing, Year 5 is mid-Developing, Year 7 starts Consolidating and Year 9 ends it. Students below a referral point get [targeted support](#/support/referral).", []);
-      h += '<section class="section" id="measuring"><div class="wrap"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Stage</th><th>Target year</th><th>Standardised evidence</th><th>Teacher-judgement evidence</th><th>To resolve in the data audit</th></tr></thead><tbody>';
+      h = hero(K, "Measuring progress: the data tracking map", "How the school will know whether students are reaching the targets: the evidence used at each stage, and what is still to be decided.", []);
+      h += '<section class="section"><div class="wrap">' + explain("How to read the table", [
+        "**Target year** is when each stage’s targets are checked: the last year of the stage.",
+        "**Standardised evidence** comes from tests sat by every student in the same way. **NAPLAN** is the national test in Years 3, 5, 7 and 9. **PAT-R** and **PAT-M** are the Progressive Achievement Tests in Reading and Mathematics, which the school can run in any year. NAPLAN falls at the stage boundaries: Year 3 starts Developing, Year 5 is mid-Developing, Year 7 starts Consolidating and Year 9 ends it.",
+        "**Teacher-judgement evidence** comes from classroom tasks marked by teachers, such as a writing sample or a speaking rubric. It covers what tests cannot, such as speaking and listening.",
+        "**To resolve in the data audit** lists the tools and processes not yet chosen. A data audit in the first year of implementation will settle them (see the [development roadmap](#/admin/roadmap)).",
+        "Students who fall below a [referral point](#/support/referral) are identified for [targeted support](#/support)."
+      ]) + "</div></section>";
+      h += '<section class="section" id="measuring"><div class="wrap"><h2>The data tracking map</h2><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Stage</th><th>Target year</th><th>Standardised evidence</th><th>Teacher-judgement evidence</th><th>To resolve in the data audit</th></tr></thead><tbody>';
       I.measurement.forEach(function (m) {
         h += '<tr><td class="stage-td stage-' + m.stage + '">' + esc(stage(m.stage).name) + "</td><td>" + esc(m.year) + "</td><td>" + md(m.standardised) + "</td><td>" + md(m.teacher) + "</td><td>" + md(m.gaps) + "</td></tr>";
       });
@@ -303,10 +333,19 @@
       return page("framework", "Measuring progress", h);
     }
     if (sub === "documents") {
-      h = hero(K, "The Framework documents", "The documents this site is built from.", []);
-      h += '<section class="section" id="documents"><div class="wrap"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Document</th><th>What it contains</th></tr></thead><tbody>';
-      o.documents.forEach(function (d) { h += "<tr><td><strong>" + esc(d.name) + "</strong></td><td>" + md(d.what) + "</td></tr>"; });
-      h += '</tbody></table></div><p class="small muted">Development steps, decisions and open questions are in <a href="#/admin/roadmap">Admin</a>.</p></div></section>';
+      h = hero(K, "The Framework documents", "The Framework is a set of school documents, each with its own job. This site is built from them, so you do not need to read them to use it: everything a teacher needs is on these pages.", []);
+      h += '<section class="section"><div class="wrap">' + explain("How the documents fit together", [
+        "The **Statement** says in a page what the school believes about literacy and numeracy. The **Framework** explains it in full: the definitions, the four stages, who is responsible and the research behind it.",
+        "The **stage targets and teaching methods** turn the Framework into practice: one target for each domain in each stage, how English and Mathematics teach it, and a strategy for every other subject.",
+        "The **progressions alignment workbook** is the evidence underneath: it links every skill in the ACARA progressions to the Australian Curriculum, so each target can be traced to the curriculum teachers already teach.",
+        "The **plans** and the **handbook** are still to be written. They will set year-by-year objectives, and the routines, professional learning and support that put the targets into every classroom."
+      ]) + "</div></section>";
+      h += '<section class="section" id="documents"><div class="wrap"><h2>The documents</h2><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Document</th><th>What it contains</th><th>Who it is for</th><th>Status</th><th>Where it is on this site</th></tr></thead><tbody>';
+      o.documents.forEach(function (d) {
+        h += "<tr><td><strong>" + esc(d.name) + "</strong></td><td>" + md(d.what) + "</td><td>" + esc(d.for || "") + '</td><td><span class="pill ' + (d.status === "Drafted" ? "ok" : "") + '">' + esc(d.status || "") + "</span></td><td>" +
+          (d.site || []).map(function (l) { return '<a href="' + l[0] + '">' + esc(l[1]) + "</a>"; }).join(", ") + "</td></tr>";
+      });
+      h += '</tbody></table></div><p class="small muted">Who is writing each document, and what comes next, is on the <a href="#/admin/roadmap">development roadmap</a>.</p></div></section>';
       return page("framework", "Framework documents", h);
     }
     renderNotFound();
@@ -701,26 +740,57 @@
   function renderSupport(sub) {
     var I = C.implementation, h;
     if (!sub) {
-      h = hero("Support", "Levels of support", "Three levels of support for students who need more, and the process for moving between them.", [["#/support/referral", "Referral points"], ["#/role/learning-support", "Learning Enhancement role"]]);
-      h += '<section class="section" id="levels"><div class="wrap">' + supportLevels() + '<p class="small muted">' + md(B.support.vocabNote) + "</p></div></section>";
-      h += '<section class="section" id="process"><div class="wrap"><div class="card"><h2>Process</h2><p>' + md(B.support.process) + '</p><p style="margin:0">Progress is tracked with the <a href="#/framework/measuring">data tracking map</a>.</p></div></div></section>';
+      h = hero("Support", "Levels of support", "Most students reach the targets through good classroom teaching. Some need more. The Framework describes three levels of support, so every teacher knows what is expected in class and when to ask for help.", [["#/support/referral", "Referral points"], ["#/role/learning-support", "Learning Enhancement role"]]);
+      h += '<section class="section"><div class="wrap">' + explain("How the levels work together", [
+        "**Every student receives universal support**: the explicit teaching of the stage targets and the shared routines, in every class. Targeted and intensive support are added to it, never instead of it.",
+        "Students who are not yet secure at a **[referral point](#/support/referral)** get **targeted support**: extra small-group teaching of the specific skill, for a set time, with progress checked against the target.",
+        "Students who do not respond to targeted support move to **intensive support**: more frequent, individual and specialised teaching.",
+        "Support is not a permanent label. As a student’s skill becomes secure, they return to universal support only."
+      ]) + "</div></section>";
+      h += '<section class="section" id="levels"><div class="wrap"><h2>The three levels</h2>' + supportLevels() + '<p class="small muted">' + md(B.support.vocabNote) + "</p></div></section>";
+      h += '<section class="section"><div class="wrap"><div class="grid-2">' +
+        '<div class="card"><h2>What the class teacher does</h2><ul>' +
+          '<li>Teaches the stage targets explicitly and uses the <a href="#/toolkit/routines">shared routines</a> every day.</li>' +
+          "<li>Makes everyday adjustments in class: more modelling, more practice, more time.</li>" +
+          "<li>Notices students who are not yet secure, especially at a referral point, and refers them to the Learning Enhancement team.</li>" +
+          "<li>Keeps teaching the student in class while they receive targeted or intensive support.</li></ul></div>" +
+        '<div class="card" id="process"><h2>Process</h2><p>' + md(B.support.process) + '</p><p style="margin:0">Progress is tracked with the <a href="#/framework/measuring">data tracking map</a>.</p></div>' +
+        "</div></div></section>";
       return page("support", "Levels of support", h);
     }
     if (sub === "referral") {
-      h = hero("Support", "Referral points", "Points where students not yet secure in a constrained skill are referred for **targeted support**. They are built into the target guides.", [["#/support", "Levels of support"]]);
+      h = hero("Support", "Referral points", "Fixed points in a student’s schooling where we check a skill that every later skill depends on. Students not yet secure at a referral point are referred for **targeted support**.", [["#/support", "Levels of support"]]);
+      h += '<section class="section"><div class="wrap">' + explain("Why these points", [
+        "Some skills are **constrained**: they are learned early and then mastered completely, like decoding words or counting. Every later skill depends on them. A student who has not mastered one falls further behind every year, because the reading and maths that follow assume it.",
+        "Each referral point sits where the progressions show a constrained skill should be secure. If it is not, waiting does not fix it: the student needs explicit teaching of that skill now.",
+        "**How to read the cards below:** each shows when the check happens and what a student is not yet doing. Click a card to open the target guide it belongs to.",
+        "**If a student in your class is below a referral point**, talk to the Learning Enhancement team. Points marked **Proposed** are still to be confirmed with the Mathematics Head of Department and the Learning Enhancement team."
+      ]) + "</div></section>";
       h += '<section class="section" id="referral"><div class="wrap">' +
         ["literacy", "numeracy"].map(function (a) {
           var pts = I.tier2.filter(function (t) { return t.area === a; });
           var proposed = pts.some(function (t) { return t.proposed; });
-          return "<h2 style=\"margin-top:18px\">" + esc(C[a].name) + (proposed ? ' <span class="pill warn">Proposed</span>' : "") + "</h2>" +
+          return "<h2 style=\"margin-top:18px\">" + esc(C[a].name) + " referral points" + (proposed ? ' <span class="pill warn">Proposed</span>' : "") + "</h2>" +
             (proposed ? '<p class="small muted">Each sits where the progressions show a constrained numeracy skill concluding. Thresholds to be agreed with the Mathematics Head of Department and the Learning Enhancement team.</p>' : "") +
             '<div class="tier-list">' + pts.map(function (t) { return '<a class="card tier' + (t.proposed ? " proposed" : "") + '" href="' + t.link + '"><b>' + esc(t.when) + "</b><span>" + md(t.what) + "</span></a>"; }).join("") + "</div>";
         }).join("") + "</div></section>";
       return page("support", "Referral points", h);
     }
     if (sub === "eald") {
-      h = hero("Support", "EAL/D students", "How students learning English as an additional language or dialect fit the Framework.", []);
-      h += '<section class="section" id="eald"><div class="wrap"><div class="card"><p style="margin:0">' + md(B.support.eald) + "</p></div></div></section>";
+      h = hero("Support", "EAL/D students", "Students learning English as an additional language or dialect (EAL/D) are still learning the language that literacy is taught in. That is different from having difficulty with literacy, and it needs a different response.", []);
+      h += '<section class="section"><div class="wrap">' + explain("What EAL/D means for the Framework", [
+        "An EAL/D student speaks another language or dialect at home, such as a boarder from overseas or a student who speaks Aboriginal English or a Torres Strait Creole. They may be a capable reader and writer in their first language.",
+        "The Framework’s targets still apply to them. What changes is how much English language support they need to reach them.",
+        "A student who is new to English may be below a [referral point](#/support/referral) because of their English, not a literacy difficulty. Check their EAL/D phase before referring them for targeted support."
+      ]) + "</div></section>";
+      h += '<section class="section" id="eald"><div class="wrap"><div class="grid-2">' +
+        '<div class="card"><h2>EAL/D phases are not our stages</h2><p style="margin:0">' + md(B.support.eald) + "</p></div>" +
+        '<div class="card"><h2>What helps in class</h2><p>Many of the shared routines are exactly what EAL/D students need:</p><ul>' +
+          '<li><a href="#/routine/topic-words">Words of the unit</a>: key vocabulary taught explicitly, with the same terms in every room.</li>' +
+          '<li><a href="#/routine/oral-rehearsal">Say it before you write it</a>: rehearsing a sentence aloud before writing it.</li>' +
+          '<li><a href="#/routine/discussion-stems">Whole-school discussion stems</a>: sentence starters that model how to join a discussion.</li>' +
+          "<li>Visuals, models and worked examples before independent work.</li></ul></div>" +
+        "</div></div></section>";
       return page("support", "EAL/D students", h);
     }
     renderNotFound();
@@ -776,24 +846,41 @@
       return page("admin", "Development roadmap", h);
     }
     if (sub === "decisions") {
-      h = hero(K, "Decisions", "Decisions made while building the Framework and this site, most recent last.", []);
-      h += '<section class="section" id="decisions"><div class="wrap"><div class="tbl-wrap"><table class="tbl"><tbody>' + B.decisions.map(function (d) { return '<tr><td style="white-space:nowrap">' + esc(d.date) + "</td><td>" + md(d.d) + "</td></tr>"; }).join("") + "</tbody></table></div></div></section>";
+      h = hero(K, "Decisions", "A record of the choices made while building the Framework and this site, and when, so anyone joining the work can see why things are the way they are.", []);
+      h += '<section class="section"><div class="wrap">' + explain("Using this record", [
+        "Decisions are listed oldest first. Each one is settled unless it is reopened by the Framework team.",
+        "Questions that are still open are on [Questions for review](#/admin/questions). When one is answered, it moves here."
+      ]) + "</div></section>";
+      h += '<section class="section" id="decisions"><div class="wrap"><h2>Decisions made</h2><div class="tbl-wrap"><table class="tbl"><tbody>' + B.decisions.map(function (d) { return '<tr><td style="white-space:nowrap">' + esc(d.date) + "</td><td>" + md(d.d) + "</td></tr>"; }).join("") + "</tbody></table></div></div></section>";
       return page("admin", "Decisions", h);
     }
     if (sub === "questions") {
-      h = hero(K, "Questions for review", "Open questions for the Heads of Department and the Framework team.", []);
-      h += '<section class="section" id="questions"><div class="wrap"><div class="card"><ol>' + I.questions.map(function (x) { return "<li>" + md(x) + "</li>"; }).join("") + "</ol></div></div></section>";
+      h = hero(K, "Questions for review", "Questions the Framework cannot answer on its own. Each needs a decision from a Head of Department, the Learning Enhancement team or school leadership before the Framework is final.", []);
+      h += '<section class="section"><div class="wrap">' + explain("How to respond", [
+        "If a question is about your area, bring your answer to the Framework lead, or record it in **Audit mode** (at the bottom of any page) so it is saved with the [review notes](#/admin/review).",
+        "Once a question is answered, it moves to [Decisions](#/admin/decisions) and the site is updated."
+      ]) + "</div></section>";
+      h += '<section class="section" id="questions"><div class="wrap"><h2>Open questions</h2><div class="card"><ol>' + I.questions.map(function (x) { return "<li>" + md(x) + "</li>"; }).join("") + "</ol></div></div></section>";
       return page("admin", "Questions for review", h);
     }
     if (sub === "review") {
-      h = hero(K, "Review notes", "Notes made in **Audit mode** and saved to GitHub. To add notes, click **Audit mode** at the bottom of any page.", []);
-      h += '<section class="section" id="review"><div class="wrap"><div class="card"><div id="audit-files" class="small muted">Loading saved notes…</div></div></div></section>';
+      h = hero(K, "Review notes", "Comments from reviewers on the wording of the site, collected in one place so they can be worked through.", []);
+      h += '<section class="section"><div class="wrap">' + explain("How review notes work", [
+        "**Audit mode** is a button at the bottom of every page. Turn it on, use **Flag an item** on any part of a page, and write what is wrong, unclear or missing.",
+        "When you have finished, use **Save notes to GitHub**. Saved notes are stored in the site’s GitHub repository, in the <code>audit</code> folder, and listed below.",
+        "Each note is then checked and the site updated. Anything that needs a decision goes to [Questions for review](#/admin/questions)."
+      ]) + "</div></section>";
+      h += '<section class="section" id="review"><div class="wrap"><h2>Saved notes</h2><div class="card"><div id="audit-files" class="small muted">Loading saved notes…</div></div></div></section>';
       page("admin", "Review notes", h);
       return loadAuditFiles();
     }
     if (sub === "sources") {
-      h = hero(K, "Sources and data", "Where the words and codes on this site come from.", []);
-      h += '<section class="section" id="sources"><div class="wrap"><div class="card"><ul>' +
+      h = hero(K, "Sources and data", "Where the words and curriculum codes on this site come from, and where to change them.", []);
+      h += '<section class="section"><div class="wrap">' + explain("Why this matters", [
+        "Nothing on this site is invented. Every target comes from the Framework documents, and every curriculum code comes from the alignment workbook, which links to the official Australian Curriculum.",
+        "The words are kept in a few data files, separate from the code that builds the pages. To change a target, a routine or a role description, edit the file listed below. The site updates when the change is saved to GitHub."
+      ]) + "</div></section>";
+      h += '<section class="section" id="sources"><div class="wrap"><h2>The sources</h2><div class="card"><ul>' +
         "<li><strong>Framework documents:</strong> " + C.overview.documents.map(function (d) { return esc(d.name); }).join(", ") + ".</li>" +
         "<li><strong>Curriculum codes:</strong> generated from the progressions alignment workbook on " + esc(W.generated) + " (<code>data/workbook.js</code>).</li>" +
         "<li><strong>Words on the site:</strong> <code>data/content.js</code> (targets, methods, strategies, routines) and <code>data/bridge.js</code> (curriculum links, roles, support, glossary, roadmap).</li>" +
@@ -1141,33 +1228,54 @@
     }
     if (sub === "guides") {
       var gArea = q.get("area") === "numeracy" ? "numeracy" : "literacy";
-      h = hero("Toolkit", "Target guides", "One guide for each target: what it looks like, the routines, classroom ideas, how the lead subject teaches it, what every other subject does, and its curriculum anchors. **Click a target** to open its guide.", []);
-      h += '<section class="section" id="guides"><div class="wrap">' + tabs("#/toolkit/guides?area=", [["literacy", "Literacy"], ["numeracy", "Numeracy"]], gArea) + targetsGrid(C[gArea]) + "</div></section>";
+      h = hero("Toolkit", "Target guides", "There is a guide for each of the 24 targets. It is the page to open when you are planning a unit or a lesson: it turns one target into what you actually do in class.", []);
+      h += '<section class="section"><div class="wrap">' + explain("What is in each guide", [
+        "**What it looks like:** the target, and what a student who has reached it can do.",
+        "**Shared routines and classroom ideas:** the practices that build the skill, usable in any subject.",
+        "**How English or Mathematics teaches it:** the explicit teaching the lead subject does, so you know what students have already been taught.",
+        "**In your subject:** what your subject’s achievement standard asks for, and a strategy for teaching the skill with your content.",
+        "**How to find a guide:** choose Literacy or Numeracy below, find your stage (the rows) and the domain (the columns), and click the target."
+      ]) + "</div></section>";
+      h += '<section class="section" id="guides"><div class="wrap"><h2>Choose a target</h2>' + tabs("#/toolkit/guides?area=", [["literacy", "Literacy"], ["numeracy", "Numeracy"]], gArea) + targetsGrid(C[gArea]) + "</div></section>";
       return page("toolkit", "Target guides", h);
     }
     if (sub === "routines") {
       var area = q.get("area") || "all";
-      h = hero("Toolkit", "Shared routines", "The same routine, the same words, in every room. Each routine links to the targets it supports.", []);
-      h += '<section class="section" id="routines"><div class="wrap">' + tabs("#/toolkit/routines?area=", [["all", "All"], ["literacy", "Literacy"], ["numeracy", "Numeracy"]], area) +
+      h = hero("Toolkit", "Shared routines", "A shared routine is a classroom practice that every teacher runs the same way, with the same words, such as TEEL paragraphs or estimate first. Students meet it in every subject, so they spend their effort on the content, not on working out what a new teacher wants.", []);
+      h += '<section class="section"><div class="wrap">' + explain("How to use the routines", [
+        "Each card shows the routine, the stages it is used in, and the teaching moves it involves. **Click a card** for how it works and the targets it supports.",
+        "You do not need all of them. Start with the ones for your stage and the targets your unit relies on. [Routines by target](#/toolkit/by-target) shows which ones those are.",
+        "Use the routine’s words exactly. The consistency is the point: “claim, evidence, reasoning” should mean the same thing in Science as in History."
+      ]) + "</div></section>";
+      h += '<section class="section" id="routines"><div class="wrap"><h2>All routines</h2>' + tabs("#/toolkit/routines?area=", [["all", "All"], ["literacy", "Literacy"], ["numeracy", "Numeracy"]], area) +
         '<div class="grid-3">' + Object.keys(C.routines).filter(function (id) { return area === "all" || C.routines[id].area === area; }).map(routineCard).join("") + "</div></div></section>";
       return page("toolkit", "Shared routines", h);
     }
     if (sub === "by-target") {
       var byArea = q.get("area") === "numeracy" ? "numeracy" : "literacy";
-      h = hero("Toolkit", "Routines by target", "Find your stage and domain to see which routines put that target into practice. Click a routine for how it works, or open the guide for the whole target.", []);
-      h += '<section class="section" id="by-target"><div class="wrap">' + tabs("#/toolkit/by-target?area=", [["literacy", "Literacy"], ["numeracy", "Numeracy"]], byArea) + routineGrid(C[byArea]) + "</div></section>";
+      h = hero("Toolkit", "Routines by target", "The same grid as the 24 targets, but each cell shows the shared routines that build that target. Use it to choose which routines to use with a class.", []);
+      h += '<section class="section"><div class="wrap">' + explain("How to read the grid", [
+        "**Rows are the stages** (find the years you teach) and **columns are the domains**.",
+        "Each cell lists the routines that put that target into practice. **Click a routine** for how it works, or **Open guide** for everything about the target.",
+        "The same routine often appears in several cells. That is deliberate: a routine started in one stage is carried into the next, so students keep building on it."
+      ]) + "</div></section>";
+      h += '<section class="section" id="by-target"><div class="wrap"><h2>Routines for each target</h2>' + tabs("#/toolkit/by-target?area=", [["literacy", "Literacy"], ["numeracy", "Numeracy"]], byArea) + routineGrid(C[byArea]) + "</div></section>";
       return page("toolkit", "Routines by target", h);
     }
     if (sub === "moves") {
-      h = hero("Toolkit", "Teaching moves", "Six moves recur across every routine and classroom idea. The symbols appear beside each one, on the guide pages and on the posters, so the same moves are easy to spot everywhere. Click one to see everywhere it is used.", []);
-      h += '<section class="section" id="moves"><div class="wrap"><div class="moves-grid">' + C.moves.map(function (m) {
+      h = hero("Toolkit", "Teaching moves", "The routines and classroom ideas on this site are built from six basic teaching moves, such as modelling first and checking before moving on. Each move has a symbol, shown beside every routine and idea, on the guides and on the posters.", []);
+      h += '<section class="section"><div class="wrap">' + explain("Moves and routines", [
+        "A **routine** is a specific practice with its own name, like TEEL paragraphs. A **move** is what the teacher is doing inside it, like modelling or checking. Most routines combine two or three moves.",
+        "The moves are a quick check on a lesson plan: is there a point where you **model**, where students **talk**, **practise** and **write**, where the **shared words** are taught, and where you **check** before moving on?",
+        "**Click a move** to see every routine and classroom idea that uses it."
+      ]) + "</div></section>";
+      h += '<section class="section" id="moves"><div class="wrap"><h2>The six moves</h2><div class="moves-grid">' + C.moves.map(function (m) {
         return '<a class="card move-card" href="#/move/' + m.id + '">' + moveIcon(m.id, 30) + "<div><h3>" + esc(m.name) + '</h3><p class="move-short">' + esc(m.short) + '</p><p class="small" style="margin:0">' + md(m.def) + "</p></div></a>";
       }).join("") + "</div></div></section>";
       return page("toolkit", "Teaching moves", h);
     }
     renderNotFound();
   }
-
   function renderRoutine(id) {
     var R = C.routines[id];
     if (!R) return renderNotFound();
