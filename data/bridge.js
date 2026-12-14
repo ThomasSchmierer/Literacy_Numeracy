@@ -270,28 +270,28 @@ window.BRIDGE = {
 
   /* ---------- glossary ---------- */
   glossary: [
-    { t: "Stage", d: "One of the four developmental stages used everywhere in the Framework: Foundational (P–2), Developing (3–6), Consolidating (7–9) and Extending (10–12).", see: "#/framework#stages" },
+    { t: "Stage", d: "One of the four developmental stages used everywhere in the Framework: Foundational (P–2), Developing (3–6), Consolidating (7–9) and Extending (10–12).", see: "#/framework/stages" },
     { t: "Domain", d: "One of the three parts of literacy (speaking and listening, reading, writing) or numeracy (number and algebra, measurement and geometry, statistics and probability)." },
     { t: "Element and sub-element", d: "ACARA’s structure for the Literacy and Numeracy general capabilities: 3 elements each, split into 12 literacy and 14 numeracy sub-elements.", see: "#/progressions" },
     { t: "Progression level", d: "A level within a sub-element, describing what a student says, does or produces. Levels are not year levels and are not equal steps in time." },
     { t: "National Literacy and Numeracy Learning Progressions", d: "ACARA’s description of how literacy and numeracy develop. In AC v9 they are the Literacy and Numeracy general capabilities.", see: "#/curriculum" },
     { t: "Content description", d: "What teachers are expected to teach in a year level of an AC v9 learning area, with a code such as AC9E7LY06." },
     { t: "Achievement standard", d: "What students are expected to achieve by the end of a year level or band in an AC v9 learning area." },
-    { t: "Target", d: "What a student can do by the end of a stage in one domain. There are 24: one per domain per stage.", see: "#/framework#targets" },
+    { t: "Target", d: "What a student can do by the end of a stage in one domain. There are 24: one per domain per stage.", see: "#/framework/targets" },
     { t: "Stage focus", d: "The wording of Framework Tables 3 and 6: what teaching concentrates on across the stage. Each target turns its focus into something a student can be seen to do." },
     { t: "Constrained and unconstrained skills", d: "Constrained skills (such as phonics or counting) are learned early and then mastered. Unconstrained skills (such as comprehension or data interpretation) keep developing throughout school." },
-    { t: "Lead, apply, reinforce", d: "How responsibility is shared: English and Mathematics lead (teach explicitly), every other subject applies (teaches its own version), and everyone reinforces (uses the shared routines).", see: "#/framework#responsibility" },
-    { t: "Shared routine", d: "A practice used the same way and with the same words in every classroom, such as TEEL paragraphs or estimate first.", see: "#/toolkit#routines" },
-    { t: "Teaching move", d: "One of six things good routines have in common: model, talk and listen, practise, write, shared words, and check.", see: "#/toolkit#moves" },
+    { t: "Lead, apply, reinforce", d: "How responsibility is shared: English and Mathematics lead (teach explicitly), every other subject applies (teaches its own version), and everyone reinforces (uses the shared routines).", see: "#/framework/responsibility" },
+    { t: "Shared routine", d: "A practice used the same way and with the same words in every classroom, such as TEEL paragraphs or estimate first.", see: "#/toolkit/routines" },
+    { t: "Teaching move", d: "One of six things good routines have in common: model, talk and listen, practise, write, shared words, and check.", see: "#/toolkit/moves" },
     { t: "TEEL", d: "The shared paragraph structure: topic sentence, explanation, evidence, link." },
     { t: "Universal, targeted and intensive support", d: "The three levels of support. Universal is every class; targeted is extra small-group teaching for students below a referral point; intensive is individual, specialised support.", see: "#/support" },
-    { t: "Referral point", d: "A point in a stage where students not yet secure in a constrained skill are referred for targeted support.", see: "#/support#referral" },
+    { t: "Referral point", d: "A point in a stage where students not yet secure in a constrained skill are referred for targeted support.", see: "#/support/referral" },
     { t: "Vocabulary tiers", d: "A way of grouping words: tier 1 everyday words, tier 2 words used across subjects (analyse, significant, estimate), and tier 3 subject-specific words (photosynthesis, denominator). On this site *tier* only means this." },
-    { t: "EAL/D phases", d: "ACARA’s four phases of English proficiency for EAL/D students: Beginning, Emerging, Developing and Consolidating. These are not our stages.", see: "#/support#eald" },
+    { t: "EAL/D phases", d: "ACARA’s four phases of English proficiency for EAL/D students: Beginning, Emerging, Developing and Consolidating. These are not our stages.", see: "#/support/eald" },
     { t: "QCE literacy and numeracy requirement", d: "To receive a QCE, students must meet a literacy and a numeracy standard set at ACSF Level 3, usually through senior English and Mathematics.", see: "#/curriculum/senior" },
     { t: "ACSF", d: "The Australian Core Skills Framework, which describes adult literacy and numeracy in five levels. Level 3 is the QCE standard." },
     { t: "Disciplinary literacy", d: "The specialised ways each subject reads, writes and reasons: a scientist’s report is not a historian’s argument. Taught by each subject from Year 7." },
-    { t: "Data tracking map", d: "The evidence used to track progress against the targets at each stage.", see: "#/framework#measuring" }
+    { t: "Data tracking map", d: "The evidence used to track progress against the targets at each stage.", see: "#/framework/measuring" }
   ],
 
   /* ---------- admin: development roadmap ---------- */
