@@ -155,6 +155,13 @@
     return '<section class="hero"><div class="wrap"><div class="kicker">' + esc(kicker) + "</div><h1>" + esc(title) + "</h1>" + (lead ? '<p class="lead">' + md(lead) + "</p>" : "") +
       heroActions(actions) + "</div></section>";
   }
+  // Teaching practices = shared routines + classroom ideas (an idea used in more than one guide counts once).
+  function practiceCount() {
+    var titles = {};
+    ["literacy", "numeracy"].forEach(function (a) { Object.keys(C[a].details).forEach(function (k) { (C[a].details[k].ideas || []).forEach(function (i) { titles[i.t] = 1; }); }); });
+    var routines = Object.keys(C.routines).length, ideas = Object.keys(titles).length;
+    return { routines: routines, ideas: ideas, total: routines + ideas };
+  }
   // A short "how to read this page" card, so no page depends on the reader already knowing the Framework.
   function explain(title, paras) {
     return '<div class="card explain"><h2>' + esc(title) + "</h2>" + paras.map(function (p) { return "<p>" + md(p) + "</p>"; }).join("") + "</div>";
@@ -254,7 +261,7 @@
         ["4", "Stages", "Prep to Year 12, grouped into Foundational, Developing, Consolidating and Extending.", "#/framework/stages", C.stages[0].colour],
         ["6", "Domains", "Three in literacy (speaking and listening, reading, writing) and three in numeracy.", "#/literacy", C.stages[1].colour],
         ["24", "Stage targets", "One for each domain in each stage: what a student can do by the end of it.", "#/framework/targets", C.stages[2].colour],
-        [String(Object.keys(C.routines).length), "Shared routines", "Used the same way, with the same words, in every classroom.", "#/toolkit/routines", C.stages[3].colour]
+        [String(practiceCount().total), "Teaching practices", practiceCount().routines + " shared routines and " + practiceCount().ideas + " classroom ideas, each linked to the targets it builds.", "#/toolkit", C.stages[3].colour]
       ].map(function (s) {
         return '<a class="glance-tile" href="' + s[3] + '" style="--c:' + s[4] + '"><b>' + s[0] + "</b><strong>" + esc(s[1]) + "</strong><span>" + esc(s[2]) + '</span><i aria-hidden="true">→</i></a>';
       }).join("") + "</div></div></section>";
