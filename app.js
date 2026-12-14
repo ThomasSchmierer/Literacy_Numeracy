@@ -245,12 +245,19 @@
     var K = "The Framework · " + C.meta.status;
     if (!sub) {
       h = hero(K, "The Framework", o.intention, [["#/framework/targets", "The 24 targets"], ["#/framework/responsibility", "Who does what"], ["#/roles", "Your role"]]);
-      h += '<section class="section" id="why"><div class="wrap"><div class="grid-2">' +
+      h += '<section class="section" id="why"><div class="wrap"><div class="why-goal">' +
         '<div class="card"><h2>Why a whole-school approach</h2><p>' + md(o.rationale) + "</p><ul>" + o.why.map(function (w) { return "<li>" + md(w) + "</li>"; }).join("") + "</ul></div>" +
-        '<div class="card"><h2>Our goal</h2><p>' + md(o.goal) + '</p><div class="stat-strip compact">' + [
-          ["4", "stages, Prep to Year 12"], ["6", "domains"], ["24", "stage targets"], [String(Object.keys(C.routines).length), "shared routines"]
-        ].map(function (s) { return '<div class="stat"><b>' + s[0] + "</b><span>" + esc(s[1]) + "</span></div>"; }).join("") + "</div></div>" +
+        '<figure class="goal-card"><div class="goal-label">Our goal</div><blockquote>' + md(o.goal) + "</blockquote></figure>" +
         "</div></div></section>";
+      // The Framework at a glance: each number opens the page that explains it.
+      h += '<section class="section"><div class="wrap"><h2>The Framework at a glance</h2><div class="glance">' + [
+        ["4", "Stages", "Prep to Year 12, grouped into Foundational, Developing, Consolidating and Extending.", "#/framework/stages", C.stages[0].colour],
+        ["6", "Domains", "Three in literacy (speaking and listening, reading, writing) and three in numeracy.", "#/literacy", C.stages[1].colour],
+        ["24", "Stage targets", "One for each domain in each stage: what a student can do by the end of it.", "#/framework/targets", C.stages[2].colour],
+        [String(Object.keys(C.routines).length), "Shared routines", "Used the same way, with the same words, in every classroom.", "#/toolkit/routines", C.stages[3].colour]
+      ].map(function (s) {
+        return '<a class="glance-tile" href="' + s[3] + '" style="--c:' + s[4] + '"><b>' + s[0] + "</b><strong>" + esc(s[1]) + "</strong><span>" + esc(s[2]) + '</span><i aria-hidden="true">→</i></a>';
+      }).join("") + "</div></div></section>";
       h += '<section class="section" id="areas"><div class="wrap"><div class="grid-2">';
       ["literacy", "numeracy"].forEach(function (id) {
         var A = C[id];
